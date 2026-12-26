@@ -35,6 +35,7 @@ const {
   showWindowAwareNotice,
   getObsidianCaptureCartStore,
   renderUnifiedHeader,
+  renderDoctorPulseSvg,
   dismissActiveWorkspaceMenu,
   teardownFloatingSuiteDocks,
   teardownSuiteWorkspaceHistoryIfEmpty,
