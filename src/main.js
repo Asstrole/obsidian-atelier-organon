@@ -35,6 +35,7 @@ const {
   showWindowAwareNotice,
   getObsidianCaptureCartStore,
   renderUnifiedHeader,
+  openWorkspaceMoreMenu,
   renderDoctorPulseSvg,
   dismissActiveWorkspaceMenu,
   teardownFloatingSuiteDocks,
@@ -874,6 +875,12 @@ class OrganonView extends ItemView {
       bentoSvg: renderOrganonLogoBentoSVG(getUiTheme(this.contentEl.ownerDocument)),
       title: "Atelier Organon",
       subtitle: isFullTab ? "" : "Multi-Model Workbench · Blueprints",
+      pathChip: isFullTab
+        ? (() => {
+            const af = this.app && this.app.workspace && typeof this.app.workspace.getActiveFile === "function" ? this.app.workspace.getActiveFile() : null;
+            return af && af.path ? { path: af.path, icon: "file-text" } : { path: "_Organon_Threads", label: "_Organon_Threads/", icon: "folder" };
+          })()
+        : null,
       navView: isFullTab ? this : null,
     });
     this.logoHostEl = uhead.logoHostEl;
@@ -901,6 +908,24 @@ class OrganonView extends ItemView {
     setObsTip(sealBtn, "Aporia Atelier · Click to open Aporia Atelier Command (or Settings)");
     this.sealHostEl = sealBtn;
     sealBtn.addEventListener("click", () => this.plugin.openCommandCenterOrSettings());
+    if (isFullTab && typeof openWorkspaceMoreMenu === "function") {
+      const moreBtn = topRight.createEl("button", {
+        type: "button",
+        cls: "aa-ws-nav-btn",
+        attr: { "aria-label": "More options (pane & view actions)" },
+      });
+      if (typeof setIcon === "function") setIcon(moreBtn, "more-vertical");
+      else moreBtn.textContent = "⋮";
+      setObsTip(moreBtn, "More options (pane & view actions)");
+      moreBtn.addEventListener("click", (ev) => {
+        openWorkspaceMoreMenu(this.app, this, ev, {
+          anchorEl: moreBtn,
+          sourcePluginId: "atelier-organon",
+          sourcePluginName: "Atelier Organon",
+          onOpenGuide: () => this.plugin.openQuickGuideModal(moreBtn),
+        });
+      });
+    }
 
     const quickRow = this.contentEl.createDiv({ cls: "ao-cmd-bezel ao-header-actions" });
     const studioBtn = quickRow.createEl("button", {
