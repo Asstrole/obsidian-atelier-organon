@@ -42,6 +42,8 @@ const {
   teardownSuiteWorkspaceHistoryIfEmpty,
   installSuiteMultiWindowMenuGuard,
   teardownSuiteMultiWindowMenuGuard,
+  captureSidebarStackPreState,
+  finalizeOpenedSidebarLeaf,
 } = require("./ui/pipeline-guide-ui.js");
 const {
   getUiTheme,
@@ -330,7 +332,7 @@ function renderAoSuiteIconDock(host, app, selfTarget) {
     { target: "library-sentinel", pluginId: "taxonomy-zotero-sync", viewTypes: ["taxonomy-zotero-sync-sentinel"], icon: "shield-check", tone: "sentinel", label: "Library Sentinel", tip: "L0 · Library Sentinel — Open Right Sidebar (APA 7, Preprints, Filenames & Hygiene)", run: () => { const p = plugins["taxonomy-zotero-sync"]; if (p && typeof p.openSentinelSidebar === "function") return p.openSentinelSidebar(); execCmd("taxonomy-zotero-sync:open-sentinel-sidebar"); } },
     { target: "taxonomy-notetaker", pluginId: "taxonomy-notetaker", viewTypes: [], icon: "highlighter", tone: "notetaker", label: "Taxonomy Note-Taker", tip: "L1 · Taxonomy Note-Taker — Open 9-Slot Coding Quick-Start Guide", run: () => { const p = plugins["taxonomy-notetaker"]; if (p && typeof p.openQuickStartGuide === "function") return p.openQuickStartGuide(); execCmd("taxonomy-notetaker:taxonomy-quick-start-guide"); } },
     { target: "qualitative-studio", pluginId: "qualitative-studio", viewTypes: ["qualitative-studio-workspace", "qualitative-studio-view"], icon: "tags", tone: "fuchsia", label: "Qualitative Studio", tip: "L1.5 · Qualitative Studio — Open CAQDAS Workspace", run: () => { const p = plugins["qualitative-studio"]; if (p && typeof p.activateView === "function") return p.activateView(); execCmd("qualitative-studio:open-qualitative-studio"); } },
-    { target: "command-center", pluginId: "taxonomy-pdf-triage", viewTypes: ["taxonomy-command-center"], icon: "layout-dashboard", tone: "cyan", label: "Command Center", tip: "L2 · Taxonomy Triage — Open Command Center", run: () => { const p = plugins["taxonomy-pdf-triage"]; if (p && typeof p.activateCommandCenterView === "function") return p.activateCommandCenterView("objectives"); execCmd("taxonomy-pdf-triage:open-command-center"); } },
+    { target: "command-center", pluginId: "taxonomy-pdf-triage", viewTypes: ["taxonomy-command-center"], icon: "layout-dashboard", tone: "cyan", label: "Command Center", tip: "Aporia Atelier Command Center", run: () => { const p = plugins["taxonomy-pdf-triage"]; if (p && typeof p.activateCommandCenterView === "function") return p.activateCommandCenterView("objectives"); execCmd("taxonomy-pdf-triage:open-command-center"); } },
     { target: "research-radar", pluginId: "taxonomy-pdf-triage", viewTypes: ["taxonomy-research-radar"], icon: "radar", tone: "teal", label: "Research Radar", tip: "L2 · Taxonomy Triage — Open Research Radar", run: () => { const p = plugins["taxonomy-pdf-triage"]; if (p && typeof p.activateResearchRadarView === "function") return p.activateResearchRadarView(); execCmd("taxonomy-pdf-triage:open-research-radar"); } },
     { target: "taxonomy-constellation", pluginId: "taxonomy-constellation", viewTypes: ["taxonomy-constellation-view"], icon: "sparkles", tone: "violet", label: "Taxonomy Constellation", tip: "L3 · Taxonomy Constellation — Open Visual Literature Canvas", run: () => { const p = plugins["taxonomy-constellation"]; if (p && typeof p.activateView === "function") return p.activateView(); execCmd("taxonomy-constellation:open-constellation"); } },
     { target: "evidence-loom", pluginId: "evidence-loom", viewTypes: ["evidence-loom-workspace", "evidence-loom-view"], icon: "layers", tone: "copper", label: "Evidence Loom", tip: "L3.5 · Evidence Loom — Open Manuscript Outliner", run: () => { const p = plugins["evidence-loom"]; if (p && typeof p.activateView === "function") return p.activateView(); execCmd("evidence-loom:open-evidence-loom"); } },
@@ -3728,8 +3730,10 @@ class AtelierOrganonPlugin extends Plugin {
     return this.activateWorkbench(sourceEl);
   }
 
-  async activateWorkbench(sourceEl) {
+  async activateWorkbench(sourceEl, opts = null) {
     const sourceDoc = sourceEl && (sourceEl.nodeType === 9 ? sourceEl : sourceEl.ownerDocument);
+    const preState =
+      typeof captureSidebarStackPreState === "function" ? captureSidebarStackPreState(this.app) : null;
     let leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_ORGANON);
     const wasExisting = leaves.length > 0;
     if (!leaves.length) {
@@ -3738,6 +3742,12 @@ class AtelierOrganonPlugin extends Plugin {
       leaves = [leaf];
     }
     this.app.workspace.revealLeaf(leaves[0]);
+    if (typeof finalizeOpenedSidebarLeaf === "function" && leaves[0]) {
+      leaves[0] = finalizeOpenedSidebarLeaf(this.app, leaves[0], preState, {
+        forceStack: Boolean(opts && opts.forceStack),
+        forceTab: Boolean(opts && opts.forceTab),
+      }) || leaves[0];
+    }
     if (wasExisting) {
       focusRevealedAoLeaf(leaves[0], sourceDoc, "Atelier Organon");
     }
