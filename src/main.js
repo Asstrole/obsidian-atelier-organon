@@ -837,7 +837,7 @@ class OrganonView extends ItemView {
     }
     if (this.studioBtnIconEl) {
       this.studioBtnIconEl.empty();
-      mountSvg(this.studioBtnIconEl, renderBlueprintIconSVG(theme, 13));
+      mountSvg(this.studioBtnIconEl, renderBlueprintIconSVG(theme, 14));
     }
     const emptyBanner = this.contentEl && this.contentEl.querySelector(".ao-empty-banner");
     if (emptyBanner) {
@@ -930,11 +930,13 @@ class OrganonView extends ItemView {
     const quickRow = this.contentEl.createDiv({ cls: "ao-cmd-bezel ao-header-actions" });
     const studioBtn = quickRow.createEl("button", {
       type: "button",
-      cls: "ao-btn ao-btn-sm ao-btn-accent ao-studio-launch-btn",
+      cls: "ao-icon-btn is-blueprint-studio ao-studio-launch-btn",
+      attr: {
+        "aria-label": "Open Visual Blueprint Studio (build, reorder, and import templates)",
+      },
     });
     setObsTip(studioBtn, "Open Visual Blueprint Studio (build, reorder, and import templates)");
     this.studioBtnIconEl = studioBtn.createSpan({ cls: "ao-btn-inline-svg" });
-    studioBtn.createSpan({ text: "Blueprint Studio" });
     studioBtn.addEventListener("click", () => {
       this.plugin.openBlueprintStudio(null, (bp, vars) => this.loadBlueprint(bp, vars, true), studioBtn);
     });
@@ -1167,7 +1169,7 @@ class OrganonView extends ItemView {
     // 4. Messages wrap (hosts floating `/` palette anchored cleanly at TOP of output!)
     this.messagesWrapEl = this.contentEl.createDiv({ cls: "ao-messages-wrap" });
     if (this.plugin.settings.messagesPaneHeight > 120) {
-      this.messagesWrapEl.style.flex = "0 0 " + this.plugin.settings.messagesPaneHeight + "px";
+      this.messagesWrapEl.style.flex = "0 1 " + this.plugin.settings.messagesPaneHeight + "px";
     }
     this.messagesEl = this.messagesWrapEl.createDiv({ cls: "ao-messages" });
     this.renderEmptyState();
@@ -1286,8 +1288,8 @@ class OrganonView extends ItemView {
       }
 
       const onMove = (me) => {
-        const nextH = Math.max(120, Math.min(720, Math.round(startH + (me.clientY - startY))));
-        this.messagesWrapEl.style.flex = "0 0 " + nextH + "px";
+        const nextH = Math.max(96, Math.min(720, Math.round(startH + (me.clientY - startY))));
+        this.messagesWrapEl.style.flex = "0 1 " + nextH + "px";
       };
       const finishDrag = (persist) => {
         this.splitterEl.removeClass("is-dragging");
