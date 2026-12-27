@@ -932,10 +932,10 @@ class OrganonView extends ItemView {
       type: "button",
       cls: "ao-icon-btn is-blueprint-studio ao-studio-launch-btn",
       attr: {
-        "aria-label": "Open Visual Blueprint Studio (build, reorder, and import templates)",
+        "aria-label": "Blueprint Studio — Build, reorder, and import prompt templates",
       },
     });
-    setObsTip(studioBtn, "Open Visual Blueprint Studio (build, reorder, and import templates)");
+    setObsTip(studioBtn, "Blueprint Studio — Build, reorder, and import prompt templates");
     this.studioBtnIconEl = studioBtn.createSpan({ cls: "ao-btn-inline-svg" });
     studioBtn.addEventListener("click", () => {
       this.plugin.openBlueprintStudio(null, (bp, vars) => this.loadBlueprint(bp, vars, true), studioBtn);

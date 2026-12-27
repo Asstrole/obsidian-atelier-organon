@@ -12,6 +12,7 @@ function mountSvg(host, svgMarkup) {
     const parsed = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
     const svgRoot = parsed && parsed.documentElement;
     if (svgRoot && svgRoot.nodeName && svgRoot.nodeName.toLowerCase() === "svg") {
+      if (typeof svgRoot.removeAttribute === "function") svgRoot.removeAttribute("aria-label");
       const docUrlBase = String((doc && doc.URL) || "").split("#")[0];
       const baseUriBase = String((doc && doc.baseURI) || "").split("#")[0];
       if (
@@ -186,9 +187,12 @@ function setObsTip(el, text, pos) {
   if (!el) return;
   const msg = String(text || "").trim();
   if (!msg) return;
-  el.removeAttribute("title");
+  if (typeof el.removeAttribute === "function") el.removeAttribute("title");
   el.setAttribute("aria-label", msg);
   el.setAttribute("data-tooltip-position", pos || "top");
+  if (!el.hasAttribute || !el.hasAttribute("data-tooltip-delay")) {
+    el.setAttribute("data-tooltip-delay", "250");
+  }
 }
 
 function renderBlueprintIconSVG(theme, size) {
