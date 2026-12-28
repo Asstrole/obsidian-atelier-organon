@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.1] - 2026-12-28
+
+- Emerald `●` ON vs. recessed dashed `○` OFF context/mode toggles & clickable `● ON` / `○ OFF` Blueprint Studio block cards, zero-sheen Violet Orb, `🔧 Run Handyman Sweep` yellow-orange parity, collapsed-sidebar `0px` ghost-scrollbar fix, and unified 2-tier Aporia Orb menu.
+
 ## [1.0.0] - 2026-12-25
 
 - **IRB Punctuation-Variant Shield & Shared Guide/Header Sync (`2026-12-26`):** Synced punctuation-variant (`_`, `.`, `-`, apostrophe) IRB pseudonym boundary matching in `irb-shield-core.js` along with `pipeline-guide-core.js`, `pipeline-guide-ui.js`, and unified header CSS.
