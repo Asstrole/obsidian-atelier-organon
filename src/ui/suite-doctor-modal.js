@@ -2241,13 +2241,17 @@ class OrganonSuiteDoctorModal extends Modal {
         const actRow = card.createDiv({ cls: "ao-doc-actions" });
         for (const act of msg.actions) {
           const isPrimaryFix = act.action === "clear-zotero-unmatched";
+          const isHandymanAct = act.action === "run-handyman-sweep" || act.action === "open-handyman";
+          const rawLbl = String(act.label || "");
+          const btnLbl = isHandymanAct && !/🔧/.test(rawLbl) ? `🔧 ${rawLbl}` : rawLbl;
           const btn = actRow.createEl("button", {
             type: "button",
             cls:
               "ao-doc-act-btn" +
               (act.action === "prepare-github-issue" ? " is-issue" : "") +
-              (isPrimaryFix ? " is-primary-fix" : ""),
-            text: act.label,
+              (isPrimaryFix ? " is-primary-fix" : "") +
+              (isHandymanAct ? " is-handyman" : ""),
+            text: btnLbl,
           });
           if (act.reason) setTip(btn, act.reason);
           btn.addEventListener("click", () => void this.executeDoctorAction(act));

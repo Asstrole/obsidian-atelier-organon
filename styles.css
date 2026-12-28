@@ -3923,6 +3923,17 @@ body.theme-light .ao-doctor-modal button.ao-doc-act-btn.is-primary-fix:not(.clic
   color: #ddd6fe;
 }
 
+.ao-doctor-modal button.ao-doc-act-btn.is-handyman:not(.clickable-icon) {
+  border-color: rgba(245, 158, 11, 0.58);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+
+.ao-doctor-modal button.ao-doc-act-btn.is-handyman:not(.clickable-icon):hover {
+  border-color: rgba(245, 158, 11, 0.85);
+  background: rgba(245, 158, 11, 0.24);
+}
+
 body.theme-light .ao-doctor-modal button.ao-doc-act-btn:not(.clickable-icon) {
   color: #065f46;
   border-color: rgba(5, 150, 105, 0.52);
@@ -3931,6 +3942,17 @@ body.theme-light .ao-doctor-modal button.ao-doc-act-btn:not(.clickable-icon) {
 body.theme-light .ao-doctor-modal button.ao-doc-act-btn.is-issue:not(.clickable-icon) {
   color: #4c1d95;
   border-color: rgba(109, 40, 217, 0.52);
+}
+
+body.theme-light .ao-doctor-modal button.ao-doc-act-btn.is-handyman:not(.clickable-icon) {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(217, 119, 6, 0.55);
+}
+
+body.theme-light .ao-doctor-modal button.ao-doc-act-btn.is-handyman:not(.clickable-icon):hover {
+  border-color: rgba(180, 83, 9, 0.78);
+  background: rgba(245, 158, 11, 0.24);
 }
 
 .ao-doc-quick-row {
