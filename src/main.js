@@ -620,6 +620,22 @@ class ThreadPickerModal extends Modal {
       sourcePluginId: "atelier-organon",
       sourcePluginName: "Resumable Organon Threads",
     });
+    if (typeof openStudioGuideModal === "function") {
+      const helpBtn = right.createEl("button", {
+        type: "button",
+        cls: "aa-guide-icon-btn is-compact",
+        attr: { "aria-label": "Open Atelier Organon Threads Guide" },
+      });
+      if (typeof mountGuideQuestionIcon === "function") mountGuideQuestionIcon(helpBtn, 13);
+      else helpBtn.textContent = "?";
+      setObsTip(helpBtn, "Open Atelier Organon Visual Guide (Saved Threads & Share Kit)");
+      helpBtn.addEventListener("click", () => {
+        openStudioGuideModal(this.app, "atelier-organon", {
+          initialTab: "doctor-mcp-chronicle",
+          sourceEl: helpBtn,
+        });
+      });
+    }
     const seal = right.createEl("button", { type: "button", cls: "ao-modal-seal ao-seal-btn" });
     setObsTip(seal, "Aporia Atelier · Click to open Research Pipeline Guide");
     mountSvg(seal, renderAporiaAtelierEmblemSVG(theme, 24));
@@ -1072,13 +1088,12 @@ class OrganonView extends ItemView {
     }
     this.orchBtn = mRow2.createEl("button", {
       type: "button",
-      cls: "ao-btn ao-btn-sm ao-orch-btn" + (this.orchestrateMode ? " is-active" : ""),
-      text: "2-Phase",
+      cls: "ao-btn ao-btn-sm ao-orch-btn ao-toggle-chip",
     });
-    setObsTip(this.orchBtn, "2-Phase Orchestrate: Frontier model writes a concise plan first, then Fast model executes the draft or diff card");
+    this.syncOrchButton();
     this.orchBtn.addEventListener("click", () => {
       this.orchestrateMode = !this.orchestrateMode;
-      this.orchBtn.toggleClass("is-active", this.orchestrateMode);
+      this.syncOrchButton();
       this.updateTargetBadge();
     });
     this.modeBtn = null;
@@ -1111,14 +1126,14 @@ class OrganonView extends ItemView {
 
     this.ctxBodyEl = ctxDrawer.createDiv({ cls: "ao-drawer-body" });
     this.contextBar = this.ctxBodyEl.createDiv({ cls: "ao-context-bar" });
-    this.activeNoteChip = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip is-on" });
+    this.activeNoteChip = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-toggle-chip is-on" });
     this.activeNoteChip.addEventListener("click", () => {
       this.includeActiveNote = !this.includeActiveNote;
       this.updateContextChips();
     });
 
-    const mentionBtn = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip", text: "@ Mention" });
-    setObsTip(mentionBtn, "Attach another vault note as grounding context");
+    const mentionBtn = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip is-action", text: "+ @ Mention" });
+    setObsTip(mentionBtn, "Action: Attach another vault note as grounding context");
     mentionBtn.addEventListener("click", () => {
       openAoModal(new NoteMentionModal(this.app, (file) => {
         if (file && !this.mentions.some((m) => m.path === file.path)) {
@@ -1128,22 +1143,19 @@ class OrganonView extends ItemView {
       }), mentionBtn);
     });
 
-    this.suiteChipZotero = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-ctx-suite is-hidden" });
-    setObsTip(this.suiteChipZotero, "Inspect or toggle active Zotero Desk item context");
+    this.suiteChipZotero = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-ctx-suite ao-toggle-chip is-hidden" });
     this.suiteChipZotero.addEventListener("click", (e) => {
       e.stopPropagation();
       this.openZoteroPopover(this.suiteChipZotero);
     });
 
-    this.suiteChipObjectives = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-ctx-suite is-hidden" });
-    setObsTip(this.suiteChipObjectives, "Choose which armed Research Objectives to ground this turn");
+    this.suiteChipObjectives = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-ctx-suite ao-toggle-chip is-hidden" });
     this.suiteChipObjectives.addEventListener("click", (e) => {
       e.stopPropagation();
       this.openObjectivesPopover(this.suiteChipObjectives);
     });
 
-    this.suiteChipPalette = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-ctx-suite is-hidden" });
-    setObsTip(this.suiteChipPalette, "Choose which 9-slot Taxonomy Palette colors to include");
+    this.suiteChipPalette = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-ctx-suite ao-toggle-chip is-hidden" });
     this.suiteChipPalette.addEventListener("click", (e) => {
       e.stopPropagation();
       this.openPalettePopover(this.suiteChipPalette);
@@ -1151,17 +1163,12 @@ class OrganonView extends ItemView {
 
     this.includeSuiteHealth = false;
     this._customDoctorSnapshot = null;
-    this.suiteChipDoctor = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-ctx-doctor" });
-    if (typeof renderDoctorPulseSvg === "function") {
-      const ico = this.suiteChipDoctor.createSpan({ cls: "ao-doc-h3-icon" });
-      mountSvg(ico, renderDoctorPulseSvg(12));
-    }
-    this.suiteChipDoctor.createSpan({ text: " Suite Health" });
-    setObsTip(this.suiteChipDoctor, "Toggle live privacy-scrubbed Aporia Atelier diagnostics & Suite Troubleshooting KB (0 token tax when off)");
+    this.suiteChipDoctor = this.contextBar.createEl("button", { type: "button", cls: "ao-ctx-chip ao-ctx-doctor ao-toggle-chip" });
+    this.syncDoctorChip();
     this.suiteChipDoctor.addEventListener("click", (e) => {
       e.stopPropagation();
       this.includeSuiteHealth = !this.includeSuiteHealth;
-      this.suiteChipDoctor.toggleClass("is-on", this.includeSuiteHealth);
+      this.syncDoctorChip();
       this.updateTokenEstimate();
     });
 
@@ -1582,12 +1589,65 @@ class OrganonView extends ItemView {
     }
   }
 
+  syncToggleChip(btn, isOn, labelText, tipText, iconRenderFn) {
+    if (!btn) return;
+    const on = Boolean(isOn);
+    btn.empty();
+    btn.addClass("ao-toggle-chip");
+    btn.toggleClass("is-on", on);
+    btn.toggleClass("is-off", !on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.createSpan({ cls: "ao-ctx-led", text: on ? "●" : "○", attr: { "aria-hidden": "true" } });
+    if (typeof iconRenderFn === "function") iconRenderFn(btn);
+    btn.createSpan({ cls: "ao-ctx-label", text: labelText });
+    if (tipText) setObsTip(btn, tipText);
+  }
+
+  syncOrchButton() {
+    if (!this.orchBtn) return;
+    const on = Boolean(this.orchestrateMode);
+    this.orchBtn.toggleClass("is-active", on);
+    this.syncToggleChip(
+      this.orchBtn,
+      on,
+      "2-Phase",
+      on
+        ? "2-Phase Orchestrate: ON (Frontier model plans first, Fast model drafts) — click to disable"
+        : "2-Phase Orchestrate: OFF (single-pass execution) — click to enable Frontier → Fast 2-Phase mode"
+    );
+  }
+
+  syncDoctorChip() {
+    if (!this.suiteChipDoctor) return;
+    const on = Boolean(this.includeSuiteHealth);
+    this.syncToggleChip(
+      this.suiteChipDoctor,
+      on,
+      "Suite Health",
+      on
+        ? "Suite Health Diagnostics: ON (included in prompt context) — click to exclude"
+        : "Suite Health Diagnostics: OFF (excluded · 0 token tax) — click to include",
+      (el) => {
+        if (typeof renderDoctorPulseSvg === "function") {
+          const ico = el.createSpan({ cls: "ao-doc-h3-icon" });
+          mountSvg(ico, renderDoctorPulseSvg(12));
+        }
+      }
+    );
+  }
+
   updateContextChips() {
     const f = this.app.workspace.getActiveFile();
     if (f) this.lastActiveFilePath = f.path;
-    this.activeNoteChip.toggleClass("is-on", this.includeActiveNote);
-    this.activeNoteChip.setText(this.includeActiveNote ? (f ? "📎 " + f.basename : "📎 No note") : "📎 Note off");
-    setObsTip(this.activeNoteChip, f ? f.path : "No active Markdown note");
+    const noteOn = Boolean(this.includeActiveNote);
+    this.syncToggleChip(
+      this.activeNoteChip,
+      noteOn,
+      noteOn ? (f ? "📎 " + f.basename : "📎 No note") : "📎 Note off",
+      noteOn
+        ? "Active Note" + (f ? " (" + f.path + ")" : "") + ": ON (included in prompt) — click to exclude"
+        : "Active Note" + (f ? " (" + f.path + ")" : "") + ": OFF (excluded from prompt) — click to include"
+    );
 
     const snap = this.plugin.getPassiveSuiteDetail();
     const hasZot = Boolean(snap.zoteroItem);
@@ -1596,17 +1656,38 @@ class OrganonView extends ItemView {
     const palTotal = snap.paletteSlots.length;
     const palSelected = snap.paletteSlots.filter((s) => !this.excludedPaletteKeys.has(s.key)).length;
 
+    const zotOn = Boolean(this.includeZotero && hasZot);
     this.suiteChipZotero.toggleClass("is-hidden", !hasZot);
-    this.suiteChipZotero.toggleClass("is-on", this.includeZotero && hasZot);
-    if (hasZot) this.suiteChipZotero.setText("📚 Zotero");
+    if (hasZot) {
+      this.syncToggleChip(
+        this.suiteChipZotero,
+        zotOn,
+        "📚 Zotero",
+        "Zotero Desk Context (" + snap.zoteroItem + "): " + (zotOn ? "ON (included)" : "OFF (excluded)") + " — click to configure"
+      );
+    }
 
+    const objOn = objSelected > 0;
     this.suiteChipObjectives.toggleClass("is-hidden", !objTotal);
-    this.suiteChipObjectives.toggleClass("is-on", objSelected > 0);
-    if (objTotal) this.suiteChipObjectives.setText("🎯 Objectives (" + objSelected + "/" + objTotal + ")");
+    if (objTotal) {
+      this.syncToggleChip(
+        this.suiteChipObjectives,
+        objOn,
+        "🎯 Objectives (" + objSelected + "/" + objTotal + ")",
+        "Armed Research Objectives: " + (objOn ? "ON (" + objSelected + "/" + objTotal + " included)" : "OFF (0/" + objTotal + " included)") + " — click to choose objectives"
+      );
+    }
 
+    const palOn = palSelected > 0;
     this.suiteChipPalette.toggleClass("is-hidden", !palTotal);
-    this.suiteChipPalette.toggleClass("is-on", palSelected > 0);
-    if (palTotal) this.suiteChipPalette.setText("🎨 Palette (" + palSelected + "/" + palTotal + ")");
+    if (palTotal) {
+      this.syncToggleChip(
+        this.suiteChipPalette,
+        palOn,
+        "🎨 Palette (" + palSelected + "/" + palTotal + ")",
+        "9-Slot Taxonomy Palette: " + (palOn ? "ON (" + palSelected + "/" + palTotal + " included)" : "OFF (0/" + palTotal + " included)") + " — click to choose slots"
+      );
+    }
 
     const hasAgents = Boolean(this.plugin.settings.injectAgentsMd && this.app.vault.getAbstractFileByPath("AGENTS.md"));
     const protCount = OrganonCore.normalizeProtectedFolders(this.plugin.settings.protectedFolders).length;
@@ -1783,7 +1864,7 @@ class OrganonView extends ItemView {
   enableSuiteHealthContext(snap) {
     this.includeSuiteHealth = true;
     this._customDoctorSnapshot = snap || null;
-    if (this.suiteChipDoctor) this.suiteChipDoctor.addClass("is-on");
+    this.syncDoctorChip();
     if (this.updateTokenEstimate) this.updateTokenEstimate();
   }
 
@@ -1947,7 +2028,7 @@ class OrganonView extends ItemView {
     this.mode = "plan";
     this.tier = ["auto", "active", "fast", "frontier"].includes(this.plugin.settings.defaultTier) ? this.plugin.settings.defaultTier : "active";
     this.orchestrateMode = Boolean(this.plugin.settings.orchestrateTwoPhase);
-    if (this.orchBtn) this.orchBtn.toggleClass("is-active", this.orchestrateMode);
+    this.syncOrchButton();
     this.providerId = this.plugin.settings.defaultProvider || "gemini";
     this.model = this.plugin.settings.defaultModel || OrganonCore.getProviderPreset(this.providerId).defaultModel;
     if (this.providerSelect) this.providerSelect.value = this.providerId;

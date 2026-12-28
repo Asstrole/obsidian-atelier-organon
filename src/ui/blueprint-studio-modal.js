@@ -102,11 +102,39 @@ function mountModalBrandSeal(parent, theme, plugin, sourceLabel) {
       plugin.openCommandCenterOrSettings();
     }
   };
-  if (pipeUi && typeof pipeUi.appendSuiteDoctorButton === "function" && appRef) {
+  if (
+    pipeUi &&
+    typeof pipeUi.appendSuiteDoctorButton === "function" &&
+    appRef &&
+    !(parent && typeof parent.querySelector === "function" && parent.querySelector(".aa-doctor-icon-btn"))
+  ) {
     pipeUi.appendSuiteDoctorButton(parent, appRef, {
       compact: true,
       sourcePluginId: "atelier-organon",
       sourcePluginName: typeof sourceLabel === "string" && sourceLabel ? sourceLabel : "Visual Blueprint Studio",
+    });
+  }
+  if (
+    pipeUi &&
+    typeof pipeUi.openStudioGuideModal === "function" &&
+    appRef &&
+    !/Guide/i.test(String(sourceLabel || "")) &&
+    !(parent && typeof parent.querySelector === "function" && parent.querySelector(".aa-guide-icon-btn"))
+  ) {
+    const helpBtn = parent.createEl("button", {
+      type: "button",
+      cls: "aa-guide-icon-btn is-compact",
+      attr: { "aria-label": `Open Blueprint Studio Guide (${sourceLabel || "Blueprint Studio"})` },
+    });
+    if (typeof pipeUi.mountGuideQuestionIcon === "function") pipeUi.mountGuideQuestionIcon(helpBtn, 13);
+    else helpBtn.textContent = "?";
+    setObsTip(helpBtn, `Open Visual Blueprint Studio Guide (${sourceLabel || "Blueprint Studio"})`);
+    helpBtn.addEventListener("click", () => {
+      pipeUi.openStudioGuideModal(appRef, "blueprint-studio", {
+        initialTab: /Import|Template/i.test(String(sourceLabel || "")) ? "import-packs-sync" : "workflow-starters",
+        sourceEl: helpBtn,
+        targetDoc: helpBtn.ownerDocument,
+      });
     });
   }
   const sealBtn = parent.createEl("button", {
@@ -1039,15 +1067,37 @@ class BlueprintStudioModal extends Modal {
       this.renderPreview();
     }, "{{topic}}.md");
 
-    const guardRow = this.editorEl.createDiv({ cls: "ao-checkbox-row" });
+    const guardOn = bp.zeroGhostLinks !== false;
+    const guardRow = this.editorEl.createEl("label", {
+      cls: "ao-checkbox-row ao-guard-toggle-row " + (guardOn ? "is-on" : "is-off"),
+    });
     const guardCb = guardRow.createEl("input", { type: "checkbox" });
-    guardCb.checked = bp.zeroGhostLinks !== false;
+    guardCb.checked = guardOn;
+    const guardPill = guardRow.createSpan({
+      cls: "ao-state-pill " + (guardOn ? "is-on" : "is-off"),
+      text: guardOn ? "● ON" : "○ OFF",
+    });
+    guardRow.createSpan({ text: "Zero-Ghost-Link Guard (strip or flag unverified [[wikilinks]] before applying)" });
+    const syncGuardUi = (on) => {
+      guardRow.toggleClass("is-on", on);
+      guardRow.toggleClass("is-off", !on);
+      guardPill.toggleClass("is-on", on);
+      guardPill.toggleClass("is-off", !on);
+      guardPill.setText(on ? "● ON" : "○ OFF");
+      setObsTip(
+        guardRow,
+        on
+          ? "Zero-Ghost-Link Guard: ON (unverified [[wikilinks]] are stripped or flagged before writing) — click to disable"
+          : "Zero-Ghost-Link Guard: OFF ([[wikilinks]] are allowed without vault existence check) — click to enable"
+      );
+    };
+    syncGuardUi(guardOn);
     guardCb.addEventListener("change", () => {
       bp.zeroGhostLinks = guardCb.checked;
+      syncGuardUi(Boolean(bp.zeroGhostLinks));
       this.markDirty();
       this.renderPreview();
     });
-    guardRow.createSpan({ text: "Zero-Ghost-Link Guard (strip or flag unverified [[wikilinks]] before applying)" });
 
     this.editorEl.createDiv({ cls: "ao-field-label", text: "Prompt Lead Instructions" });
     const leadTa = this.editorEl.createEl("textarea", {
@@ -1125,7 +1175,10 @@ class BlueprintStudioModal extends Modal {
       stack.createDiv({ cls: "ao-empty-hint ao-empty-dropzone", text: "Drop a block chip here or click any + Block button above." });
     }
     blocks.forEach((blk, idx) => {
-      const card = stack.createDiv({ cls: "ao-block-card" });
+      const blkEnabled = blk.enabled !== false;
+      const card = stack.createDiv({
+        cls: "ao-block-card " + (blkEnabled ? "is-enabled" : "is-disabled"),
+      });
       card.draggable = true;
       card.addEventListener("dragstart", () => {
         this.dragBlockIdx = idx;
@@ -1183,6 +1236,24 @@ class BlueprintStudioModal extends Modal {
       });
 
       const controls = bHead.createDiv({ cls: "ao-block-controls" });
+      const toggleBtn = controls.createEl("button", {
+        type: "button",
+        cls: "ao-state-pill " + (blkEnabled ? "is-on" : "is-off"),
+        text: blkEnabled ? "● ON" : "○ OFF",
+      });
+      toggleBtn.setAttribute("aria-pressed", blkEnabled ? "true" : "false");
+      setObsTip(
+        toggleBtn,
+        blkEnabled
+          ? bMeta.label + " block: ON (included in compiled prompt & Markdown) — click to exclude without deleting"
+          : bMeta.label + " block: OFF (excluded from compiled prompt & Markdown) — click to include"
+      );
+      toggleBtn.addEventListener("click", () => {
+        blk.enabled = !blkEnabled;
+        this.markDirty();
+        this.renderEditor();
+        this.renderPreview();
+      });
       const upBtn = controls.createEl("button", { type: "button", cls: "ao-icon-btn", text: "↑" });
       setObsTip(upBtn, "Move block up");
       upBtn.disabled = idx === 0;
