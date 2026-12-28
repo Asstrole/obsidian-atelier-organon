@@ -1251,6 +1251,9 @@ class OrganonSuiteDoctorModal extends Modal {
       try { this.targetDoc.body.appendChild(this.containerEl); } catch (_) {}
     }
     this.modalEl.addClass("ao-doctor-modal");
+    if (this.containerEl && this.containerEl.classList) {
+      this.containerEl.classList.add("ao-doctor-modal-container");
+    }
     this._pasteDoc = this.targetDoc || this.contentEl.ownerDocument;
     this._pasteHandler = (ev) => {
       if (this.activeTab !== "issue" || !ev || !ev.clipboardData) return;
