@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.4] - 2026-12-29
+
+- Updated Organon Suite Doctor (`F4`), Bento routing diagrams, and Pipeline Guide to the full 18-repository catalog (`9` Obsidian + `8` Zotero `7–11` + `1` MCP), added `.mod-top` frameless sidebar window-controls clearance, universal right-sidebar expand/collapse toggles, and suite-wide Aporia Violet scrollbars.
+
 ## [1.0.3] - 2026-12-29
 
 - Host-window focus activation on incoming Zotero Desktop → Obsidian `obsidian://aporia-atelier` deep links (`pipeline-guide-ui.js` v9).

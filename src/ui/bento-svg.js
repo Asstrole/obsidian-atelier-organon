@@ -416,7 +416,7 @@ function renderSuiteDoctorWorkflowDiagramSVG(step, theme) {
     '<text x="39" y="54" text-anchor="middle" font-size="7.2" font-weight="700" fill="' + teal + '">Suggestion</text>',
     '<path d="M72 34 H88 M83 29 L89 34 L83 39" fill="none" stroke="' + violet + '" stroke-width="1.7" stroke-linecap="round"/>',
     '<rect x="94" y="12" width="76" height="44" rx="6" fill="' + card + '" stroke="' + violet + '"/>',
-    '<text x="132" y="26" text-anchor="middle" font-size="8" font-weight="700" fill="' + violet + '">16-Repo Route</text>',
+    '<text x="132" y="26" text-anchor="middle" font-size="8" font-weight="700" fill="' + violet + '">18-Repo Route</text>',
     '<text x="132" y="38" text-anchor="middle" font-size="7" fill="' + emerald + '">Scrubbed ✓</text>',
     '<rect x="108" y="43" width="48" height="9" rx="4" fill="' + emerald + '"/>',
     '<text x="132" y="49.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#ffffff">GitHub ↗</text>',
