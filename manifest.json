@@ -1,7 +1,7 @@
 {
   "id": "atelier-organon",
   "name": "Atelier Organon",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "minAppVersion": "1.5.0",
   "description": "Multi-model AI workbench, CLI agent router, Visual Blueprint Studio, diff-before-apply guard, and click-to-pronounce reader for the Aporia Atelier suite.",
   "author": "Asstrole",

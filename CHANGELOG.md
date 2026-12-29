@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.5] - 2026-12-29
+
+- **Universal 2-Compartment `[🛒]` Atelier Cart Drawer (`🎁 Colleague Share Kit` | `📸 Diagnostic Snaps`):** Upgraded the top-right `[🛒 N]` header cart across all 17 UI plugins into a dual-compartment visual workbench with strict egress isolation, emerald-cyan Share Kit pulse cues, inline SVG/snippet previews, `👁️ Visual Peek` lightbox, pure-JS `.zip` export (`00_SHARE_KIT_MANIFEST.md`), fail-closed `IRB Shield` path & schema blocking, standalone cold-start operation without `Taxonomy Triage`, and bidirectional `Command Center → Share Kit` sync.
+
 ## [1.0.4] - 2026-12-29
 
 - Updated Organon Suite Doctor (`F4`), Bento routing diagrams, and Pipeline Guide to the full 18-repository catalog (`9` Obsidian + `8` Zotero `7–11` + `1` MCP), added `.mod-top` frameless sidebar window-controls clearance, universal right-sidebar expand/collapse toggles, and suite-wide Aporia Violet scrollbars.
