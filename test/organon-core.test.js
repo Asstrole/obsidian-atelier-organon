@@ -326,7 +326,7 @@ test("Offline Demo Thread: buildDemoWorkbenchThread includes Fast vs. Frontier s
 });
 
 test("Suite Doctor resolves all 16 repos, scrubs secrets/paths/IDs, runs $0.00 offline triage, and builds safe GitHub Issue drafts", () => {
-  assert.equal(core.SUITE_REPO_CATALOG.length, 16);
+  assert.equal(core.SUITE_REPO_CATALOG.length, 18);
   assert.equal(core.resolveSuiteRepoForPlugin("qualitative-studio-workspace").repo, "obsidian-qualitative-studio");
   assert.equal(core.resolveSuiteRepoForPlugin("qualitative-studio-view").repo, "obsidian-qualitative-studio");
   assert.equal(core.resolveSuiteRepoForPlugin("evidence-loom-workspace").repo, "obsidian-evidence-loom");
