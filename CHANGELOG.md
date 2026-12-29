@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.2] - 2026-12-29
+
+- Universal `obsidian://aporia-atelier` cross-platform deep-link protocol bridge from Zotero Desktop with automatic multi-plugin ownership failover.
+
 ## [1.0.1] - 2026-12-28
 
 - Emerald `●` ON vs. recessed dashed `○` OFF context/mode toggles & clickable `● ON` / `○ OFF` Blueprint Studio block cards, zero-sheen Violet Orb, `🔧 Run Handyman Sweep` yellow-orange parity, collapsed-sidebar `0px` ghost-scrollbar fix, and unified 2-tier Aporia Orb menu.
