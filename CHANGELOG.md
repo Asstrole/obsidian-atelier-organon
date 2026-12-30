@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.7] - 2026-12-30
+
+- Upgraded shared Aporia Atelier chart stage engine with inline pan/zoom HUD, full-screen Pop-Out Chart Lightbox (Slate/Paper toggle, .svg & 2x .png export), and Universal Share Kit staging.
+
 ## [1.0.6] - 2026-12-29
 
 - Avionics Suite Doctor (F4) pre-flight annunciator strip, engraved typographic rule headers, Ask prompt chips, and $0.00 Sample synthesis thread.
