@@ -922,8 +922,12 @@ class OrganonView extends ItemView {
     const sealBtn = topRight.createEl("button", {
       type: "button",
       cls: "ao-header-seal-btn",
+      attr: {
+        "aria-label": "Aporia Atelier — Click for Suite Cockpit & Plugins · Right-click for Organon Suite Doctor",
+        "data-tooltip-position": "top",
+        "data-tooltip-delay": "160",
+      },
     });
-    setObsTip(sealBtn, "Aporia Atelier · Click to open Aporia Atelier Command (or Settings)");
     this.sealHostEl = sealBtn;
     sealBtn.addEventListener("click", () => this.plugin.openCommandCenterOrSettings());
     if (isFullTab && typeof openWorkspaceMoreMenu === "function") {
@@ -960,6 +964,21 @@ class OrganonView extends ItemView {
     });
 
     const quickIcons = quickRow.createDiv({ cls: "ao-cmd-icon-rail" });
+
+    const sampleBtn = quickIcons.createEl("button", {
+      type: "button",
+      cls: "ao-btn ao-btn-sm ao-sample-thread-btn",
+      text: "🧪 Sample",
+    });
+    sampleBtn.setAttribute("aria-label", "Load a $0.00 offline multi-paper sample synthesis thread ([p. 14 | @newman2019], [p. 8 | @lincoln1985])");
+    setObsTip(sampleBtn, "Load a $0.00 offline multi-paper sample synthesis thread ([p. 14 | @newman2019], [p. 8 | @lincoln1985]) to test Save, Threads, Share Kit & Speak with zero API key");
+    sampleBtn.addEventListener("click", () => {
+      if (this.isDemoMode && this.threadId === "sample-multi-paper-synthesis") {
+        this.clearDemoThread();
+      } else {
+        this.loadSampleSynthesisThread();
+      }
+    });
 
     const saveThreadBtn = quickIcons.createEl("button", { type: "button", cls: "ao-icon-btn" });
     saveThreadBtn.setAttribute("aria-label", "Save current thread as Markdown");
@@ -2100,10 +2119,12 @@ class OrganonView extends ItemView {
           if (
             !parsedIrb ||
             typeof parsedIrb !== "object" ||
-            Array.isArray(parsedIrb) ||
-            (parsedIrb.entries !== undefined && !Array.isArray(parsedIrb.entries)) ||
-            (parsedIrb.participants !== undefined && !Array.isArray(parsedIrb.participants)) ||
-            (parsedIrb.pseudonyms !== undefined && !Array.isArray(parsedIrb.pseudonyms))
+            (!Array.isArray(parsedIrb) &&
+              ((parsedIrb.entries !== undefined && !Array.isArray(parsedIrb.entries)) ||
+                (parsedIrb.participants !== undefined && !Array.isArray(parsedIrb.participants)) ||
+                (parsedIrb.pseudonyms !== undefined && !Array.isArray(parsedIrb.pseudonyms)) ||
+                (parsedIrb.realToPseudo !== undefined && (!parsedIrb.realToPseudo || typeof parsedIrb.realToPseudo !== "object" || Array.isArray(parsedIrb.realToPseudo))) ||
+                (parsedIrb.pseudoToReal !== undefined && (!parsedIrb.pseudoToReal || typeof parsedIrb.pseudoToReal !== "object" || Array.isArray(parsedIrb.pseudoToReal)))))
           ) {
             throw new Error("pseudonyms.json has invalid schema");
           }
@@ -2236,6 +2257,63 @@ class OrganonView extends ItemView {
     }
     this.messagesEl.scrollTop = 0;
     new Notice("Loaded Offline Atelier Organon Demo ($0.00 · zero API calls or vault writes).");
+  }
+
+  loadSampleSynthesisThread() {
+    this.stopActiveRun();
+    this.closeCommandPalette();
+    this.isDemoMode = true;
+    this.threadId = "sample-multi-paper-synthesis";
+    this.threadTitle = "Sample Multi-Paper Synthesis (@newman2019 & @lincoln1985)";
+    this.turnHistory = [];
+    this.messagesEl.empty();
+
+    const banner = this.messagesEl.createDiv({ cls: "ao-demo-banner" });
+    const bannerCopy = banner.createDiv({ cls: "ao-demo-banner-copy" });
+    bannerCopy.createDiv({
+      cls: "ao-demo-banner-title",
+      text: "🧪 Sample Thread · $0.00 Offline Demo (Zero API Key · Ready for 💾 Save, 📂 Threads, 🎁 Share Kit & 🔊 Speak)",
+    });
+    const chipRow = bannerCopy.createDiv({ cls: "ao-demo-chips" });
+    for (const c of [
+      "@newman2019 · The Psychology of Authenticity",
+      "@lincoln1985 · Naturalistic Inquiry",
+      "9-Slot Taxonomy Palette",
+    ]) {
+      chipRow.createSpan({ cls: "ao-demo-chip", text: c });
+    }
+    const clearBtn = banner.createEl("button", { type: "button", cls: "ao-mini-btn ao-demo-clear-btn", text: "Clear Sample" });
+    clearBtn.addEventListener("click", () => this.clearDemoThread());
+
+    const samplePrompt = "/compare-selected — Synthesize custodial provenance vs. constructivist trustworthiness across @newman2019 and @lincoln1985";
+    const sampleReply = [
+      "### Multi-Paper Sample Synthesis (`$0.00` Offline Demo · Zero API Key)",
+      "",
+      "- **Historical Contagion & Provenance Lineage:** Evaluators construct perceived authenticity by tracing unbroken custodial lineage back to the creator's origin point `[p. 14 | @newman2019]`.",
+      "- **Constructivist Trustworthiness & Auditability:** Qualitative credibility and confirmability rest on transparent audit trails linking analytic interpretations directly to source records `[p. 8 | @lincoln1985]`.",
+      "",
+      "| Dimension | `@newman2019` | `@lincoln1985` |",
+      "| :--- | :--- | :--- |",
+      "| Core Mechanism | Origin lineage & historical provenance (`@newman2019`, p. 14) | Dependability & confirmability audit trail (`@lincoln1985`, p. 8) |",
+      "| Suite Handoff | L2 Taxonomy Slot 4 (Evidence) | L1.5 Reflexive Memo & L4 Quote Verification |",
+      "",
+      "> *Sample synthesis thread loaded locally at `$0.00` with zero network traffic. Click `💾` to save, `🎁` to stage into the Colleague Share Kit, `📂` to load threads, or `🔊` to pronounce.*",
+    ].join("\n");
+    const ts = new Date().toISOString().slice(11, 16);
+    this.appendUserBubble(samplePrompt);
+    this.appendAssistantBubble(sampleReply, "offline-sample", "🧪 Sample ($0.00 Offline Demo)", {
+      planText: "1. Contrast historical/contagion provenance cues (@newman2019) with naturalistic trustworthiness criteria (@lincoln1985).\n2. Anchor every claim to page-level [p. X | @citekey] locators.",
+      planLabel: "🧪 Sample Architect Plan ($0.00)",
+    });
+    this.turnHistory.push({
+      providerId: "offline-sample",
+      model: "🧪 Sample ($0.00 Offline Demo)",
+      prompt: samplePrompt,
+      reply: sampleReply,
+      timestamp: ts,
+    });
+    this.messagesEl.scrollTop = 0;
+    new Notice("Loaded 🧪 Sample Synthesis Thread ($0.00 · zero API calls).");
   }
 
   clearDemoThread() {
@@ -3557,10 +3635,12 @@ class AtelierOrganonPlugin extends Plugin {
           if (
             !parsedIrb ||
             typeof parsedIrb !== "object" ||
-            Array.isArray(parsedIrb) ||
-            (parsedIrb.entries !== undefined && !Array.isArray(parsedIrb.entries)) ||
-            (parsedIrb.participants !== undefined && !Array.isArray(parsedIrb.participants)) ||
-            (parsedIrb.pseudonyms !== undefined && !Array.isArray(parsedIrb.pseudonyms))
+            (!Array.isArray(parsedIrb) &&
+              ((parsedIrb.entries !== undefined && !Array.isArray(parsedIrb.entries)) ||
+                (parsedIrb.participants !== undefined && !Array.isArray(parsedIrb.participants)) ||
+                (parsedIrb.pseudonyms !== undefined && !Array.isArray(parsedIrb.pseudonyms)) ||
+                (parsedIrb.realToPseudo !== undefined && (!parsedIrb.realToPseudo || typeof parsedIrb.realToPseudo !== "object" || Array.isArray(parsedIrb.realToPseudo))) ||
+                (parsedIrb.pseudoToReal !== undefined && (!parsedIrb.pseudoToReal || typeof parsedIrb.pseudoToReal !== "object" || Array.isArray(parsedIrb.pseudoToReal)))))
           ) {
             throw new Error("pseudonyms.json has invalid schema");
           }

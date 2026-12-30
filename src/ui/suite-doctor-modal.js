@@ -1254,6 +1254,28 @@ class OrganonSuiteDoctorModal extends Modal {
     if (this.containerEl && this.containerEl.classList) {
       this.containerEl.classList.add("ao-doctor-modal-container");
     }
+    if (this.scope && typeof this.scope.register === "function") {
+      this.scope.register([], "Escape", (ev) => {
+        const doc = (this.containerEl && this.containerEl.ownerDocument) || this.targetDoc || (typeof document !== "undefined" ? document : null);
+        if ((ev && ev.__aaEscapeHandled) || (doc && doc.__aaModalClosedOnTick)) {
+          return false;
+        }
+        if (doc) {
+          const allModals = Array.from(doc.querySelectorAll(".modal-container")).filter((c) => c && c.isConnected);
+          const myContainer = this.containerEl || (this.modalEl && this.modalEl.closest ? this.modalEl.closest(".modal-container") : null);
+          if (allModals.length > 1 && myContainer && allModals[allModals.length - 1] !== myContainer) {
+            return false;
+          }
+          doc.__aaModalClosedOnTick = true;
+          queueMicrotask(() => {
+            try { doc.__aaModalClosedOnTick = false; } catch (_) {}
+          });
+        }
+        if (ev) ev.__aaEscapeHandled = true;
+        this.close();
+        return false;
+      });
+    }
     this._pasteDoc = this.targetDoc || this.contentEl.ownerDocument;
     this._pasteHandler = (ev) => {
       if (this.activeTab !== "issue" || !ev || !ev.clipboardData) return;
