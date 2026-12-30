@@ -1126,6 +1126,10 @@ async function captureRedactedSnapshotToCart(app, plugin, opts) {
       mimeType: "image/png",
     };
     cart.push(entry);
+    try {
+      const st = typeof getObsidianCaptureCartStore === "function" ? getObsidianCaptureCartStore(app) : null;
+      if (st) st.lastActiveCompartment = "snaps";
+    } catch (_) {}
     if (typeof notifyCaptureCartChanged === "function") notifyCaptureCartChanged(app);
     showWindowAwareNotice(doc, `📸 Captured privacy-blurred step #${cart.length} (${entry.filename}) into Capture Cart.`);
     return entry;
