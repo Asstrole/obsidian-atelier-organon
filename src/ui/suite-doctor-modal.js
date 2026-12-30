@@ -2142,15 +2142,23 @@ class OrganonSuiteDoctorModal extends Modal {
       }
     });
 
-    // Live Telemetry Edge-Accented Track
+    // Live Telemetry Avionics Pre-Flight Annunciator Strip (recessed read-only cells, distinct from buttons)
     const strip = box.createDiv({ cls: "ao-doc-telemetry aa-edge-track is-emerald" });
-    const stripBody = strip.createDiv({ cls: "ao-doc-telemetry-pills" });
+    const stripBody = strip.createDiv({ cls: "ao-doc-telemetry-pills is-annun-strip" });
     const ls = this.snapshot.liveSync;
-    const addPill = (text, cls) => stripBody.createSpan({ cls: "ao-doc-pill " + (cls || ""), text });
-    addPill(`Suite: ${this.snapshot.installedPlugins.filter((p) => p.enabled).length}/${this.snapshot.installedPlugins.length} active`, "is-ok");
+    const addTelCell = (kicker, val, toneCls) => {
+      const cell = stripBody.createDiv({ cls: "ao-doc-tel-cell " + (toneCls || "is-ok") });
+      cell.createSpan({ cls: "ao-doc-tel-kicker", text: kicker });
+      const vRow = cell.createDiv({ cls: "ao-doc-tel-val" });
+      vRow.createSpan({ cls: "ao-doc-tel-led " + (toneCls || "is-ok") });
+      vRow.createSpan({ text: val });
+    };
+    const activePlugCount = this.snapshot.installedPlugins.filter((p) => p.enabled).length;
+    addTelCell("SUITE", `${activePlugCount}/${this.snapshot.installedPlugins.length} ACTIVE`, "is-ok");
     if (ls) {
-      addPill(
-        `Zotero :${ls.localPort} ${ls.zoteroLocalOnline === false ? "Offline" : ls.zoteroLocalOnline ? "Online" : "—"}`,
+      addTelCell(
+        "ZOTERO API",
+        `:${ls.localPort} ${ls.zoteroLocalOnline === false ? "OFFLINE" : ls.zoteroLocalOnline ? "ONLINE" : "—"}`,
         ls.zoteroLocalOnline === false ? "is-warn" : "is-ok"
       );
       const errCount = Math.max(0, Number(ls.syncErrorCount) || 0);
@@ -2158,16 +2166,16 @@ class OrganonSuiteDoctorModal extends Modal {
         ls.syncQueuedCount != null
           ? Math.max(0, Number(ls.syncQueuedCount) || 0)
           : Math.max(0, (Number(ls.pendingCount) || 0) - errCount);
-      if (errCount > 0) addPill(`Errors: ${errCount}`, "is-error");
-      if (queuedOnly > 0) addPill(`Queued: ${queuedOnly}`, "is-warn");
+      if (errCount > 0) addTelCell("SYNC ERRORS", `${errCount} ERR`, "is-error");
+      if (queuedOnly > 0) addTelCell("QUEUE", `${queuedOnly} PENDING`, "is-warn");
     }
-    if (this.snapshot.handymanTotal > 0) addPill(`Handyman: ${this.snapshot.handymanTotal}`, "is-warn");
+    if (this.snapshot.handymanTotal > 0) addTelCell("HANDYMAN", `${this.snapshot.handymanTotal} FLAGGED`, "is-warn");
     if (this.snapshot.studyChronicle && this.snapshot.studyChronicle.orangeCount > 0) {
-      addPill(`Chronicle: ${this.snapshot.studyChronicle.orangeCount} stale`, "is-warn");
+      addTelCell("CHRONICLE", `${this.snapshot.studyChronicle.orangeCount} STALE`, "is-warn");
     }
-    if (this.snapshot.fleetDriftCount) addPill(`Fleet Drift: ${this.snapshot.fleetDriftCount}`, "is-warn");
-    if (cart.length > 0) addPill(`🛒 Cart: ${cart.length}`, "is-ok");
-    addPill("Privacy Scrubbed ✓", "is-safe");
+    if (this.snapshot.fleetDriftCount) addTelCell("FLEET", `${this.snapshot.fleetDriftCount} DRIFT`, "is-warn");
+    if (cart.length > 0) addTelCell("CART", `${cart.length} SNAP${cart.length === 1 ? "" : "S"}`, "is-ok");
+    addTelCell("PRIVACY", "SCRUBBED ✓", "is-safe");
     strip.createSpan({ cls: "aa-edge-track-kicker", text: "LIVE TELEMETRY" });
 
     if (this.activeTab === "issue") {
@@ -2209,11 +2217,16 @@ class OrganonSuiteDoctorModal extends Modal {
     const pModel = this.plugin && this.plugin.settings
       ? this.plugin.settings.defaultModel || OrganonCore.getProviderPreset(pid).defaultModel
       : "";
-    const engineBadge = scopeBar.createSpan({
-      cls: "ao-doc-pill " + (isLiveAi ? "is-ok" : "is-safe"),
+    const engineBadge = scopeBar.createDiv({
+      cls: "ao-doc-engine-readout " + (isLiveAi ? "is-ok" : "is-safe"),
+    });
+    engineBadge.createSpan({ cls: "ao-doc-tel-kicker", text: "DIAGNOSTIC ENGINE" });
+    const engVal = engineBadge.createDiv({ cls: "ao-doc-tel-val" });
+    engVal.createSpan({ cls: "ao-doc-tel-led " + (isLiveAi ? "is-ok" : "is-safe") });
+    engVal.createSpan({
       text: isLiveAi
-        ? `🟢 Live AI Ready (${OrganonCore.getProviderPreset(pid).label} · ${pModel})`
-        : "⚡ $0.00 Offline Rules Engine (0 network calls)",
+        ? `LIVE AI · ${OrganonCore.getProviderPreset(pid).label} (${pModel})`
+        : "$0.00 OFFLINE · 0 NETWORK CALLS",
     });
     setTip(
       engineBadge,
@@ -2295,15 +2308,20 @@ class OrganonSuiteDoctorModal extends Modal {
     }
 
     const quickRow = box.createDiv({ cls: "ao-doc-quick-row" });
+    quickRow.createSpan({ cls: "ao-doc-scope-lbl", text: "ASK:" });
     const quickPrompts = [
-      { label: "Diagnose Zotero Sync", prompt: "Diagnose my Zotero 2-way sync, Local API, and Write Bridge status." },
-      { label: "Explain Handyman items", prompt: "Summarize my Handyman findings and tell me which repairs are safest to run first." },
-      { label: "Help with this plugin", prompt: `Troubleshoot common setup or workflow issues in ${this.snapshot.sourcePluginName}.` },
+      { label: "▸ Diagnose Zotero Sync", prompt: "Diagnose my Zotero 2-way sync, Local API, and Write Bridge status." },
+      { label: "▸ Explain Handyman items", prompt: "Summarize my Handyman findings and tell me which repairs are safest to run first." },
+      { label: "▸ Troubleshoot this plugin", prompt: `Troubleshoot common setup or workflow issues in ${this.snapshot.sourcePluginName}.` },
       { label: "✨ Suggest Feature", action: "feature" },
       { label: "🐛 Report Bug", action: "bug" },
     ];
     for (const qp of quickPrompts) {
-      const b = quickRow.createEl("button", { type: "button", cls: "ao-doc-quick-btn", text: qp.label });
+      const b = quickRow.createEl("button", {
+        type: "button",
+        cls: qp.action ? "ao-doc-quick-btn is-mode-jump" : "ao-doc-prompt-chip",
+        text: qp.label,
+      });
       b.addEventListener("click", () => {
         if (qp.action === "bug" || qp.action === "feature") {
           this.issueType = qp.action;
