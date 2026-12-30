@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.9] - 2026-12-31
+
+- Atomic .tmp/.bak cross-session 2-Mode Atelier Cart persistence with boot self-healing, Zero-Comment Study Chronicle Visual Peek, Full-Sidebar Royal Violet Mode 2, and Mode-1 6-Bay Studio bay cards.
+
 ## [1.0.8] - 2026-12-30
 
 - Universal [🛒] Share Kit 8-stage Coverage Annunciator & 6-Bay Package Builder Cockpit Bridge, itemized 00_Contents.md reader's guide, Snap compartment focus fix, and fail-closed live IRB Shield status deck.
