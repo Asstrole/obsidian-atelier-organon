@@ -182,15 +182,31 @@ class BlueprintHelpModal extends Modal {
     this.contentEl.empty();
     this.contentEl.addClass("ao-help-modal");
 
-    const head = this.contentEl.createDiv({ cls: "ao-studio-header" });
-    const brand = head.createDiv({ cls: "ao-studio-brand" });
-    const logoBox = brand.createDiv({ cls: "ao-logo-box" });
-    mountSvg(logoBox, renderOrganonLogoBentoSVG(theme));
-    const tw = brand.createDiv({ cls: "ao-studio-title-wrap" });
-    tw.createDiv({ cls: "ao-studio-title", text: "Blueprint Studio Quick-Start Guide" });
-    tw.createDiv({ cls: "ao-studio-sub", text: "Visual prompt & Markdown builder — zero Nunjucks or template syntax required" });
-    const right = head.createDiv({ cls: "ao-studio-head-actions" });
     const pipeUiHelp = require("./pipeline-guide-ui.js");
+    let right;
+    if (pipeUiHelp && typeof pipeUiHelp.renderUnifiedHeader === "function") {
+      const helpUhead = pipeUiHelp.renderUnifiedHeader(this.contentEl, this.app, {
+        variant: "modal",
+        inModal: true,
+        extraClass: "ao-studio-header",
+        tone: "organon",
+        stageId: "l5-ai",
+        bentoSvg: renderOrganonLogoBentoSVG(theme),
+        title: "Blueprint Studio Quick-Start Guide",
+        subtitle: "Visual prompt & Markdown builder — zero Nunjucks or template syntax required",
+        rightClass: "ao-studio-head-actions",
+      });
+      right = helpUhead.rightEl;
+    } else {
+      const head = this.contentEl.createDiv({ cls: "ao-studio-header" });
+      const brand = head.createDiv({ cls: "ao-studio-brand" });
+      const logoBox = brand.createDiv({ cls: "ao-logo-box" });
+      mountSvg(logoBox, renderOrganonLogoBentoSVG(theme));
+      const tw = brand.createDiv({ cls: "ao-studio-title-wrap" });
+      tw.createDiv({ cls: "ao-studio-title", text: "Blueprint Studio Quick-Start Guide" });
+      tw.createDiv({ cls: "ao-studio-sub", text: "Visual prompt & Markdown builder — zero Nunjucks or template syntax required" });
+      right = head.createDiv({ cls: "ao-studio-head-actions" });
+    }
     if (pipeUiHelp && typeof pipeUiHelp.appendBetaBadge === "function") {
       pipeUiHelp.appendBetaBadge(right, this.app, {
         sourcePluginId: "atelier-organon",
@@ -641,18 +657,42 @@ class BlueprintStudioModal extends Modal {
     exportBtn.addEventListener("click", () => this.handleExport());
 
     const shareKitBtn = headRight.createEl("button", { type: "button", cls: "ao-btn ao-btn-sm", text: "🎁 + Share Kit" });
-    setObsTip(shareKitBtn, "Save Blueprint Pack (.json) to vault and stage into the Colleague Share Kit Cart");
-    shareKitBtn.addEventListener("click", () => {
-      if (this.plugin && typeof this.plugin.exportBlueprintPackToVault === "function") {
-        void this.plugin.exportBlueprintPackToVault(this.working, { stageInShareKit: true, sourceEl: shareKitBtn });
-      }
-    });
+    if (typeof pipeUiBp.bindObsidianShareKitToggle === "function") {
+      pipeUiBp.bindObsidianShareKitToggle(shareKitBtn, this.app, {
+        labelIdle: "🎁 + Share Kit",
+        labelLoaded: "✓ Share Kit",
+        tipIdle: "Save Blueprint Pack (.json) to vault and stage into the Colleague Share Kit Cart",
+        tipLoaded: "Blueprint Pack staged in Colleague Share Kit — click again to unload",
+        fileName: "Atelier_Organon_Blueprints.json",
+        buildAssets: async () => {
+          if (this.plugin && typeof this.plugin.exportBlueprintPackToVault === "function") {
+            const saved = await this.plugin.exportBlueprintPackToVault(this.working, {
+              stageInShareKit: true,
+              skipExternalStage: true,
+              sourceEl: shareKitBtn,
+            });
+            return saved ? [saved] : [];
+          }
+          return [];
+        },
+        sourcePluginId: "atelier-organon",
+        sourcePluginName: "Visual Blueprint Studio",
+        stageId: "l5-ai",
+      });
+    } else {
+      setObsTip(shareKitBtn, "Save Blueprint Pack (.json) to vault and stage into the Colleague Share Kit Cart");
+      shareKitBtn.addEventListener("click", () => {
+        if (this.plugin && typeof this.plugin.exportBlueprintPackToVault === "function") {
+          void this.plugin.exportBlueprintPackToVault(this.working, { stageInShareKit: true, sourceEl: shareKitBtn });
+        }
+      });
+    }
 
     const importBtn = headRight.createEl("button", { type: "button", cls: "ao-btn ao-btn-sm", text: "Import JSON" });
     setObsTip(importBtn, "Paste a JSON blueprint pack or Chat_Commands.json array to merge");
     importBtn.addEventListener("click", () => this.toggleImportDrawer());
 
-    const saveBtn = headRight.createEl("button", { type: "button", cls: "ao-btn ao-btn-sm ao-btn-primary", text: "Save Pack" });
+    const saveBtn = headRight.createEl("button", { type: "button", cls: "ao-btn ao-btn-sm ao-btn-stage-outline", text: "Save Pack" });
     setObsTip(saveBtn, "Save all blueprints to Atelier Organon plugin settings");
     saveBtn.addEventListener("click", () => this.handleSave());
 
@@ -896,7 +936,7 @@ class BlueprintStudioModal extends Modal {
 
     const addBtn = topBar.createEl("button", {
       type: "button",
-      cls: "ao-btn ao-btn-primary ao-btn-sm",
+      cls: "ao-btn ao-btn-stage-outline ao-btn-sm",
       text: "+ New",
     });
     setObsTip(addBtn, "Create a new blank Visual Blueprint");
@@ -1068,36 +1108,38 @@ class BlueprintStudioModal extends Modal {
     }, "{{topic}}.md");
 
     const guardOn = bp.zeroGhostLinks !== false;
-    const guardRow = this.editorEl.createEl("label", {
-      cls: "ao-checkbox-row ao-guard-toggle-row " + (guardOn ? "is-on" : "is-off"),
-    });
-    const guardCb = guardRow.createEl("input", { type: "checkbox" });
-    guardCb.checked = guardOn;
-    const guardPill = guardRow.createSpan({
-      cls: "ao-state-pill " + (guardOn ? "is-on" : "is-off"),
-      text: guardOn ? "● ON" : "○ OFF",
-    });
-    guardRow.createSpan({ text: "Zero-Ghost-Link Guard (strip or flag unverified [[wikilinks]] before applying)" });
-    const syncGuardUi = (on) => {
-      guardRow.toggleClass("is-on", on);
-      guardRow.toggleClass("is-off", !on);
-      guardPill.toggleClass("is-on", on);
-      guardPill.toggleClass("is-off", !on);
-      guardPill.setText(on ? "● ON" : "○ OFF");
-      setObsTip(
-        guardRow,
-        on
+    const pipeUiEd = require("./pipeline-guide-ui.js");
+    const guardWrap = this.editorEl.createDiv({ cls: "ao-guard-rocker-wrap" });
+    if (pipeUiEd && typeof pipeUiEd.createAvionicsRockerSwitch === "function") {
+      pipeUiEd.createAvionicsRockerSwitch(guardWrap, {
+        cls: "ao-guard-rocker",
+        label: "Zero-Ghost-Link Guard (strip or flag unverified [[wikilinks]] before applying)",
+        value: guardOn,
+        onLabel: "ON",
+        offLabel: "OFF",
+        tip: guardOn
           ? "Zero-Ghost-Link Guard: ON (unverified [[wikilinks]] are stripped or flagged before writing) — click to disable"
-          : "Zero-Ghost-Link Guard: OFF ([[wikilinks]] are allowed without vault existence check) — click to enable"
-      );
-    };
-    syncGuardUi(guardOn);
-    guardCb.addEventListener("change", () => {
-      bp.zeroGhostLinks = guardCb.checked;
-      syncGuardUi(Boolean(bp.zeroGhostLinks));
-      this.markDirty();
-      this.renderPreview();
-    });
+          : "Zero-Ghost-Link Guard: OFF ([[wikilinks]] are allowed without vault existence check) — click to enable",
+        onChange: (nextOn) => {
+          bp.zeroGhostLinks = Boolean(nextOn);
+          this.markDirty();
+          this.renderPreview();
+        },
+      });
+    } else {
+      const guardBtn = guardWrap.createEl("button", {
+        type: "button",
+        cls: "ao-state-pill " + (guardOn ? "is-on" : "is-off"),
+        text: (guardOn ? "● Zero-Ghost-Link Guard | ON" : "○ Zero-Ghost-Link Guard | OFF"),
+        attr: { "aria-pressed": guardOn ? "true" : "false" },
+      });
+      guardBtn.addEventListener("click", () => {
+        bp.zeroGhostLinks = !(bp.zeroGhostLinks !== false);
+        this.markDirty();
+        this.renderEditor();
+        this.renderPreview();
+      });
+    }
 
     this.editorEl.createDiv({ cls: "ao-field-label", text: "Prompt Lead Instructions" });
     const leadTa = this.editorEl.createEl("textarea", {
@@ -1236,24 +1278,38 @@ class BlueprintStudioModal extends Modal {
       });
 
       const controls = bHead.createDiv({ cls: "ao-block-controls" });
-      const toggleBtn = controls.createEl("button", {
-        type: "button",
-        cls: "ao-state-pill " + (blkEnabled ? "is-on" : "is-off"),
-        text: blkEnabled ? "● ON" : "○ OFF",
-      });
-      toggleBtn.setAttribute("aria-pressed", blkEnabled ? "true" : "false");
-      setObsTip(
-        toggleBtn,
-        blkEnabled
-          ? bMeta.label + " block: ON (included in compiled prompt & Markdown) — click to exclude without deleting"
-          : bMeta.label + " block: OFF (excluded from compiled prompt & Markdown) — click to include"
-      );
-      toggleBtn.addEventListener("click", () => {
-        blk.enabled = !blkEnabled;
-        this.markDirty();
-        this.renderEditor();
-        this.renderPreview();
-      });
+      if (pipeUiEd && typeof pipeUiEd.createAvionicsRockerSwitch === "function") {
+        pipeUiEd.createAvionicsRockerSwitch(controls, {
+          cls: "ao-state-pill",
+          compact: true,
+          label: "Block",
+          value: blkEnabled,
+          onLabel: "ON",
+          offLabel: "OFF",
+          tip: blkEnabled
+            ? bMeta.label + " block: ON (included in compiled prompt & Markdown) — click to exclude without deleting"
+            : bMeta.label + " block: OFF (excluded from compiled prompt & Markdown) — click to include",
+          onChange: (nextOn) => {
+            blk.enabled = Boolean(nextOn);
+            this.markDirty();
+            this.renderEditor();
+            this.renderPreview();
+          },
+        });
+      } else {
+        const toggleBtn = controls.createEl("button", {
+          type: "button",
+          cls: "ao-state-pill " + (blkEnabled ? "is-on" : "is-off"),
+          text: blkEnabled ? "● ON" : "○ OFF",
+        });
+        toggleBtn.setAttribute("aria-pressed", blkEnabled ? "true" : "false");
+        toggleBtn.addEventListener("click", () => {
+          blk.enabled = !blkEnabled;
+          this.markDirty();
+          this.renderEditor();
+          this.renderPreview();
+        });
+      }
       const upBtn = controls.createEl("button", { type: "button", cls: "ao-icon-btn", text: "↑" });
       setObsTip(upBtn, "Move block up");
       upBtn.disabled = idx === 0;
@@ -1385,13 +1441,21 @@ class BlueprintStudioModal extends Modal {
   makeSelectField(parent, label, value, options, onChange) {
     const wrap = parent.createDiv({ cls: "ao-field" });
     wrap.createDiv({ cls: "ao-field-label", text: label });
-    const sel = wrap.createEl("select", { cls: "ao-select" });
-    for (const [val, txt] of options) {
-      const opt = sel.createEl("option", { value: val, text: txt });
-      if (val === value) opt.selected = true;
-    }
-    sel.addEventListener("change", () => onChange(sel.value));
-    return sel;
+    const pipeUiSel = require("./pipeline-guide-ui.js");
+    const avioOpts = (Array.isArray(options) ? options : []).map((pair) => ({
+      value: String(pair[0] != null ? pair[0] : ""),
+      label: String(pair[1] != null ? pair[1] : pair[0] || ""),
+    }));
+    return pipeUiSel.createAvionicsSelect(wrap, {
+      app: this.app,
+      cls: "ao-select",
+      compact: true,
+      heading: label,
+      ariaLabel: label,
+      value: String(value != null ? value : ""),
+      options: avioOpts,
+      onChange: (nextVal) => onChange(nextVal),
+    });
   }
 
   installStarterPack(packId) {

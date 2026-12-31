@@ -44,6 +44,11 @@ const {
   teardownSuiteMultiWindowMenuGuard,
   captureSidebarStackPreState,
   finalizeOpenedSidebarLeaf,
+  createAvionicsSelect,
+  replaceSettingDropdownWithAvionicsSelect,
+  createAvionicsRockerSwitch,
+  bindObsidianShareKitToggle,
+  stageUniversalShareKitAssets,
 } = require("./ui/pipeline-guide-ui.js");
 const {
   getUiTheme,
@@ -986,11 +991,43 @@ class OrganonView extends ItemView {
     safeSetIcon(saveThreadBtn, "save", "S");
     saveThreadBtn.addEventListener("click", () => void this.saveCurrentThread({ sourceEl: saveThreadBtn }));
 
-    const shareThreadBtn = quickIcons.createEl("button", { type: "button", cls: "ao-icon-btn is-share-kit" });
-    shareThreadBtn.setAttribute("aria-label", "Save current synthesis thread to vault and stage into the Colleague Share Kit Cart");
-    setObsTip(shareThreadBtn, "Save current synthesis thread to vault and stage into the Colleague Share Kit Cart");
-    safeSetIcon(shareThreadBtn, "gift", "🎁");
-    shareThreadBtn.addEventListener("click", () => void this.saveCurrentThread({ stageInShareKit: true, sourceEl: shareThreadBtn }));
+    const shareThreadBtn = quickIcons.createEl("button", {
+      type: "button",
+      cls: "ao-btn ao-btn-sm ao-share-thread-btn is-share-kit",
+      text: "🎁 + Share Kit",
+    });
+    if (typeof bindObsidianShareKitToggle === "function") {
+      bindObsidianShareKitToggle(shareThreadBtn, this.app, {
+        labelIdle: "🎁 + Share Kit",
+        labelLoaded: "✓ Share Kit",
+        tipIdle: "Save current synthesis thread to vault and stage into the Colleague Share Kit Cart",
+        tipLoaded: "Synthesis thread staged in Colleague Share Kit — click again to unload",
+        matchItem: (it) =>
+          Boolean(
+            it &&
+              (it.sourcePluginId === "atelier-organon" ||
+                String(it.relPath || "").startsWith(
+                  normalizePath(this.plugin.settings.threadsFolder || "_Organon_Threads") + "/"
+                )) &&
+              String(it.fileName || it.relPath || "").endsWith(".md")
+          ),
+        buildAssets: async () => {
+          const saved = await this.saveCurrentThread({
+            stageInShareKit: true,
+            skipExternalStage: true,
+            sourceEl: shareThreadBtn,
+          });
+          return saved ? [saved] : [];
+        },
+        sourcePluginId: "atelier-organon",
+        sourcePluginName: "Atelier Organon",
+        stageId: "l5-ai",
+      });
+    } else {
+      shareThreadBtn.setAttribute("aria-label", "Save current synthesis thread to vault and stage into the Colleague Share Kit Cart");
+      setObsTip(shareThreadBtn, "Save current synthesis thread to vault and stage into the Colleague Share Kit Cart");
+      shareThreadBtn.addEventListener("click", () => void this.saveCurrentThread({ stageInShareKit: true, sourceEl: shareThreadBtn }));
+    }
 
     const threadsBtn = quickIcons.createEl("button", { type: "button", cls: "ao-icon-btn" });
     threadsBtn.setAttribute("aria-label", "Load a saved thread");
@@ -1052,25 +1089,41 @@ class OrganonView extends ItemView {
 
     this.modelBodyEl = modelDrawer.createDiv({ cls: "ao-drawer-body" });
     const mRow1 = this.modelBodyEl.createDiv({ cls: "ao-drawer-row" });
-    this.providerSelect = mRow1.createEl("select", { cls: "ao-select ao-provider-select" });
-    setObsTip(this.providerSelect, "Choose AI API provider or Desktop CLI runner");
-    this.populateProviderOptions();
-    this.providerSelect.addEventListener("change", () => this.setProvider(this.providerSelect.value));
-
-    this.modelSelect = mRow1.createEl("select", { cls: "ao-select ao-model-select" });
-    setObsTip(this.modelSelect, "Choose model for the active provider");
-    this.populateModelOptions();
-    this.modelSelect.addEventListener("change", () => {
-      if (this.modelSelect.value === "__custom__") {
-        this.modelCustomInput.removeClass("is-hidden");
-        this.modelCustomInput.value = this.model || "";
-        this.modelCustomInput.focus();
-        return;
-      }
-      this.model = this.modelSelect.value;
-      if (this.modelCustomInput) this.modelCustomInput.value = this.model;
-      this.updateTargetBadge();
+    this.providerSelect = createAvionicsSelect(mRow1, {
+      app: this.app,
+      cls: "ao-select ao-provider-select",
+      compact: true,
+      kicker: "ENGINE",
+      heading: "AI PROVIDER / CLI RUNNER",
+      tip: "Choose AI API provider or Desktop CLI runner",
+      value: this.providerId,
+      options: this.buildProviderAvionicsOptions(),
+      onChange: (val) => this.setProvider(val),
     });
+
+    this.modelSelect = createAvionicsSelect(mRow1, {
+      app: this.app,
+      cls: "ao-select ao-model-select",
+      compact: true,
+      kicker: "MODEL",
+      heading: "ACTIVE MODEL",
+      tip: "Choose model for the active provider",
+      value: this.model,
+      options: [],
+      allowUnlistedValue: true,
+      onChange: (val) => {
+        if (val === "__custom__") {
+          this.modelCustomInput.removeClass("is-hidden");
+          this.modelCustomInput.value = this.model || "";
+          this.modelCustomInput.focus();
+          return;
+        }
+        this.model = val;
+        if (this.modelCustomInput) this.modelCustomInput.value = this.model;
+        this.updateTargetBadge();
+      },
+    });
+    this.populateModelOptions();
 
     this.modelCustomInput = mRow1.createEl("input", {
       type: "text",
@@ -1096,10 +1149,12 @@ class OrganonView extends ItemView {
       ["fast", "Fast", "Route to Fast tier defaults from Settings"],
       ["frontier", "Frontier", "Route to Frontier tier defaults from Settings"],
     ]) {
+      const isTierActive = this.tier === id;
       const btn = tierSeg.createEl("button", {
         type: "button",
-        cls: "ao-seg-btn" + (this.tier === id ? " is-active" : ""),
+        cls: "ao-seg-btn" + (isTierActive ? " is-active" : ""),
         text: lbl,
+        attr: { "aria-pressed": isTierActive ? "true" : "false" },
       });
       setObsTip(btn, tip);
       btn.addEventListener("click", () => this.setTier(id));
@@ -1465,35 +1520,68 @@ class OrganonView extends ItemView {
     });
   }
 
-  populateProviderOptions() {
-    this.providerSelect.empty();
+  buildProviderAvionicsOptions() {
     const allowCli = Boolean(Platform && Platform.isDesktopApp && this.plugin.settings.enableCliProviders);
+    const opts = [];
     for (const p of OrganonCore.PROVIDER_LIST) {
       if (p.kind === "cli" && !allowCli) continue;
-      const opt = this.providerSelect.createEl("option", { value: p.id, text: p.shortLabel });
-      if (p.id === this.providerId) opt.selected = true;
+      const hasKey =
+        p.kind === "http" && p.secretId && this.plugin && typeof this.plugin.getApiKeyForProvider === "function"
+          ? Boolean(this.plugin.getApiKeyForProvider(p.id))
+          : false;
+      const isLocal = p.id === "ollama" || p.id === "lmstudio";
+      const badge =
+        p.kind === "cli"
+          ? "CLI"
+          : isLocal
+          ? "LOCAL"
+          : hasKey
+          ? "HTTP · KEY ✓"
+          : "HTTP";
+      const desc =
+        p.kind === "cli"
+          ? "Desktop CLI Agent Runner"
+          : isLocal
+          ? "Local OpenAI-compatible Endpoint"
+          : p.label || "Cloud HTTP API";
+      opts.push({
+        value: p.id,
+        label: p.shortLabel,
+        badge,
+        desc,
+      });
+    }
+    return opts;
+  }
+
+  populateProviderOptions() {
+    if (!this.providerSelect) return;
+    const opts = this.buildProviderAvionicsOptions();
+    if (typeof this.providerSelect.setAvionicsOptions === "function") {
+      this.providerSelect.setAvionicsOptions(opts, this.providerId);
     }
   }
 
   populateModelOptions() {
-    this.modelSelect.empty();
+    if (!this.modelSelect) return;
     const preset = OrganonCore.getProviderPreset(this.providerId);
     const models = preset.id === "ollama" && Array.isArray(this.plugin.settings.ollamaDiscoveredModels) && this.plugin.settings.ollamaDiscoveredModels.length
       ? this.plugin.settings.ollamaDiscoveredModels
       : OrganonCore.getDefaultModelsForProvider(this.providerId);
 
-    for (const m of models) {
-      const opt = this.modelSelect.createEl("option", { value: m, text: m });
-      if (m === this.model) opt.selected = true;
+    const opts = models.map((m) => ({ value: m, label: m }));
+    if (this.model && !models.includes(this.model)) {
+      opts.push({ value: this.model, label: this.model, badge: "ACTIVE" });
     }
-    const customOpt = this.modelSelect.createEl("option", { value: "__custom__", text: "Custom…" });
-    if (!models.includes(this.model)) {
-      if (this.model) {
-        const cur = this.modelSelect.createEl("option", { value: this.model, text: this.model });
-        cur.selected = true;
-      } else {
-        customOpt.selected = true;
-      }
+    opts.push({
+      value: "__custom__",
+      label: "Custom…",
+      badge: "SLUG",
+      desc: "Enter a custom model identifier",
+    });
+    const activeVal = this.model || "__custom__";
+    if (typeof this.modelSelect.setAvionicsOptions === "function") {
+      this.modelSelect.setAvionicsOptions(opts, activeVal);
     }
   }
 
@@ -1517,7 +1605,9 @@ class OrganonView extends ItemView {
   setTier(tier) {
     this.tier = ["auto", "fast", "frontier"].includes(tier) ? tier : "active";
     for (const [k, btn] of Object.entries(this.tierButtons || {})) {
-      btn.toggleClass("is-active", k === this.tier);
+      const on = k === this.tier;
+      btn.toggleClass("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
     }
     this.updateTargetBadge();
   }
@@ -1525,7 +1615,9 @@ class OrganonView extends ItemView {
   syncProviderDependentControls() {
     const showCustom = this.providerId === "custom" || this.providerId === "cli-custom" || !OrganonCore.getDefaultModelsForProvider(this.providerId).length;
     this.modelCustomInput.toggleClass("is-hidden", !showCustom);
-    this.modelSelect.toggleClass("is-hidden", this.providerId === "custom" || this.providerId === "cli-custom");
+    if (this.modelSelect && this.modelSelect.classList) {
+      this.modelSelect.classList.toggle("is-hidden", this.providerId === "custom" || this.providerId === "cli-custom");
+    }
     this.refreshOllamaBtn.toggleClass("is-hidden", this.providerId !== "ollama");
     this.quotaPillEl.toggleClass("is-hidden", this.providerId !== "cli-agy");
   }
@@ -1898,7 +1990,9 @@ class OrganonView extends ItemView {
     if (bp.tier === "fast" || bp.tier === "frontier") {
       this.tier = bp.tier;
       for (const [k, btn] of Object.entries(this.tierButtons || {})) {
-        btn.toggleClass("is-active", k === this.tier);
+        const on = k === this.tier;
+        btn.toggleClass("is-active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
       }
     }
     this.updateTargetBadge();
@@ -2054,7 +2148,9 @@ class OrganonView extends ItemView {
     this.populateModelOptions();
     this.syncProviderDependentControls();
     for (const [k, btn] of Object.entries(this.tierButtons || {})) {
-      btn.toggleClass("is-active", k === this.tier);
+      const on = k === this.tier;
+      btn.toggleClass("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
     }
     this.syncModeButton();
     if (this.textarea) this.textarea.value = "";
@@ -2176,11 +2272,11 @@ class OrganonView extends ItemView {
     const existing = this.app.vault.getAbstractFileByPath(filePath);
     if (existing instanceof TFile) await this.app.vault.modify(existing, md);
     else await this.app.vault.create(filePath, md);
-    if (o.stageInShareKit && this.plugin && typeof this.plugin.stagePathsInShareKit === "function") {
+    if (o.stageInShareKit && !o.skipExternalStage && this.plugin && typeof this.plugin.stagePathsInShareKit === "function") {
       this.plugin.stagePathsInShareKit([filePath], { openDrawer: true, sourceEl: o.sourceEl || this.contentEl });
-    } else if (typeof showWindowAwareNotice === "function") {
+    } else if (!o.skipExternalStage && typeof showWindowAwareNotice === "function") {
       showWindowAwareNotice(targetDoc, "Saved thread to " + filePath);
-    } else {
+    } else if (!o.skipExternalStage) {
       new Notice("Saved thread to " + filePath);
     }
     return filePath;
@@ -2439,7 +2535,7 @@ class OrganonView extends ItemView {
 
     if (this.plugin.hasCitationProvenance()) {
       const auditBtn = actions.createEl("button", { type: "button", cls: "ao-mini-btn ao-mini-accent", text: "Audit Claims" });
-      setObsTip(auditBtn, "Open Citation Provenance Auditor to verify attributed claims");
+      setObsTip(auditBtn, "Open Citation Provenance to verify attributed claims");
       auditBtn.addEventListener("click", () => this.plugin.openCitationProvenanceAudit());
     }
 
@@ -3206,18 +3302,20 @@ class OrganonSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl).setName("Dual-Tier Routing").setHeading();
-    tagSetting(new Setting(containerEl), "defaultTier")
-      .setName("Default routing tier")
-      .setDesc("Auto inspects each prompt locally (zero extra API cost) to pick Fast or Frontier.")
-      .addDropdown((d) =>
+    replaceSettingDropdownWithAvionicsSelect(
+      tagSetting(new Setting(containerEl), "defaultTier")
+        .setName("Default routing tier")
+        .setDesc("Auto inspects each prompt locally (zero extra API cost) to pick Fast or Frontier."),
+      (d) =>
         d
           .addOptions({ active: "Active", auto: "Auto (Heuristic)", fast: "Fast", frontier: "Frontier" })
           .setValue(this.plugin.settings.defaultTier || "active")
           .onChange(async (v) => {
             this.plugin.settings.defaultTier = v;
             await this.plugin.saveSettings();
-          })
-      );
+          }),
+      { app: this.app }
+    );
     tagSetting(new Setting(containerEl), "orchestrateTwoPhase")
       .setName("2-Phase Orchestrate by default")
       .setDesc("Frontier model writes a concise plan first, then Fast model executes the draft or diff card.")
@@ -3230,14 +3328,15 @@ class OrganonSettingTab extends PluginSettingTab {
     const httpOpts = {};
     for (const p of OrganonCore.PROVIDER_LIST) httpOpts[p.id] = p.label;
 
-    tagSetting(new Setting(containerEl), "fastProvider")
-      .setName("Fast tier provider")
-      .addDropdown((d) =>
+    replaceSettingDropdownWithAvionicsSelect(
+      tagSetting(new Setting(containerEl), "fastProvider").setName("Fast tier provider"),
+      (d) =>
         d.addOptions(httpOpts).setValue(this.plugin.settings.fastProvider || "gemini").onChange(async (v) => {
           this.plugin.settings.fastProvider = v;
           await this.plugin.saveSettings();
-        })
-      );
+        }),
+      { app: this.app }
+    );
     tagSetting(new Setting(containerEl), "fastModel")
       .setName("Fast tier model")
       .addText((t) =>
@@ -3246,14 +3345,15 @@ class OrganonSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         })
       );
-    tagSetting(new Setting(containerEl), "frontierProvider")
-      .setName("Frontier tier provider")
-      .addDropdown((d) =>
+    replaceSettingDropdownWithAvionicsSelect(
+      tagSetting(new Setting(containerEl), "frontierProvider").setName("Frontier tier provider"),
+      (d) =>
         d.addOptions(httpOpts).setValue(this.plugin.settings.frontierProvider || "anthropic").onChange(async (v) => {
           this.plugin.settings.frontierProvider = v;
           await this.plugin.saveSettings();
-        })
-      );
+        }),
+      { app: this.app }
+    );
     tagSetting(new Setting(containerEl), "frontierModel")
       .setName("Frontier tier model")
       .addText((t) =>
@@ -3373,17 +3473,18 @@ class OrganonSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         })
       );
-    tagSetting(new Setting(containerEl), "pronunciationHeadingLevel")
-      .setName("Heading level")
-      .addDropdown((d) =>
+    replaceSettingDropdownWithAvionicsSelect(
+      tagSetting(new Setting(containerEl), "pronunciationHeadingLevel").setName("Heading level"),
+      (d) =>
         d
           .addOptions({ "2": "H2", "3": "H3", "4": "H4" })
           .setValue(String(this.plugin.settings.pronunciationHeadingLevel || 3))
           .onChange(async (v) => {
             this.plugin.settings.pronunciationHeadingLevel = Number(v) || 3;
             await this.plugin.saveSettings();
-          })
-      );
+          }),
+      { app: this.app }
+    );
   }
 }
 
@@ -3581,6 +3682,17 @@ class AtelierOrganonPlugin extends Plugin {
         return true;
       } catch (_err) {}
     }
+    if (typeof stageUniversalShareKitAssets === "function") {
+      try {
+        void stageUniversalShareKitAssets(this.app, clean, {
+          openDrawer: o.openDrawer !== false,
+          sourcePluginId: "atelier-organon",
+          sourcePluginName: "Atelier Organon",
+          stageId: "l5-ai",
+        });
+        return true;
+      } catch (_err) {}
+    }
     const msg = `Saved ${clean.join(", ")} in vault. Install or enable Taxonomy Triage (Command Center → Share & Diff) to bundle into a Colleague Share Kit (.zip).`;
     if (typeof showWindowAwareNotice === "function") {
       showWindowAwareNotice(getAoDoc(o.sourceEl), msg, 4200);
@@ -3693,11 +3805,11 @@ class AtelierOrganonPlugin extends Plugin {
       await this.app.vault.create(filePath, json);
     }
     this._lastRunAt = new Date().toISOString();
-    if (o.stageInShareKit) {
+    if (o.stageInShareKit && !o.skipExternalStage) {
       this.stagePathsInShareKit([filePath], { openDrawer: true, sourceEl: o.sourceEl });
-    } else if (typeof showWindowAwareNotice === "function") {
+    } else if (!o.skipExternalStage && typeof showWindowAwareNotice === "function") {
       showWindowAwareNotice(getAoDoc(o.sourceEl), "Saved Blueprint Pack to " + filePath);
-    } else {
+    } else if (!o.skipExternalStage) {
       new Notice("Saved Blueprint Pack to " + filePath);
     }
     return filePath;

@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.10] - 2027-01-01
+
+- 41-module strictly in-suite L0–L5 Component Picker (symmetric L0 Living Frontier, L3 Synthesis Matrix, sub-mode GitHub issue routing to parent repos), 100% Wayland zero-<select> custom Avionics selectors, and 4-Archetype Avionics de-pilling across Blueprint Studio & F4 Suite Doctor.
+
 ## [1.0.9] - 2026-12-31
 
 - Atomic .tmp/.bak cross-session 2-Mode Atelier Cart persistence with boot self-healing, Zero-Comment Study Chronicle Visual Peek, Full-Sidebar Royal Violet Mode 2, and Mode-1 6-Bay Studio bay cards.

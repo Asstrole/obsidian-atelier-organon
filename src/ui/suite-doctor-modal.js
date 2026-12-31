@@ -260,26 +260,63 @@ function collectAllWorkspaceDocuments(app, primaryDoc) {
   return Array.from(docs);
 }
 
-function detectFocusedSuiteSource(app, targetDoc) {
+function detectFocusedSuiteSource(app, targetDoc, sourceEl) {
   try {
+    const srcEl = sourceEl && typeof sourceEl.closest === "function" ? sourceEl : null;
+    if (srcEl) {
+      if (srcEl.closest(".tct-bases-matrix-root")) {
+        return { sourcePluginId: "obsidian-synthesis-matrix", sourcePluginName: "Synthesis Matrix", activeTab: "Synthesis Matrix (.base)" };
+      }
+      if (srcEl.closest(".tct-tag-tree-modal")) {
+        return { sourcePluginId: "obsidian-nested-tag-tree", sourcePluginName: "Nested Tag Tree Explorer", activeTab: "Nested Tag Tree" };
+      }
+      if (srcEl.closest(".tnt-digest-modal, .tnt-digest-root")) {
+        return { sourcePluginId: "obsidian-taxonomy-digest", sourcePluginName: "Taxonomy Digest", activeTab: "Taxonomy Digest" };
+      }
+      if (srcEl.closest(".tpt-radar-browser-modal")) {
+        return { sourcePluginId: "obsidian-research-radar", sourcePluginName: "Research Radar", activeTab: "Research Radar" };
+      }
+      if (srcEl.closest(".tzs-tpl-studio-modal")) {
+        return { sourcePluginId: "obsidian-zotero-pdf-reader", sourcePluginName: "Zotero Desk PDF Reader & Template Studio", activeTab: "Template Studio" };
+      }
+      if (srcEl.closest(".aa-fm-schema-modal")) {
+        return { sourcePluginId: "obsidian-yaml-schema", sourcePluginName: "YAML Property Map & Open Schema", activeTab: "YAML Property Map" };
+      }
+      if (srcEl.closest(".tpt-cc-handyman-modal")) {
+        return { sourcePluginId: "obsidian-command-center", sourcePluginName: "Aporia Command Center", activeTab: "Handyman" };
+      }
+    }
     const doc =
       targetDoc ||
+      (srcEl && srcEl.ownerDocument) ||
       (typeof activeDocument !== "undefined" && activeDocument
         ? activeDocument
         : typeof document !== "undefined"
         ? document
         : null);
     if (doc && typeof doc.querySelector === "function") {
+      if (doc.querySelector(".tct-tag-tree-modal")) {
+        return { sourcePluginId: "obsidian-nested-tag-tree", sourcePluginName: "Nested Tag Tree Explorer", activeTab: "Nested Tag Tree" };
+      }
+      if (doc.querySelector(".tnt-digest-modal")) {
+        return { sourcePluginId: "obsidian-taxonomy-digest", sourcePluginName: "Taxonomy Digest", activeTab: "Taxonomy Digest" };
+      }
+      if (doc.querySelector(".aa-fm-schema-modal")) {
+        return { sourcePluginId: "obsidian-yaml-schema", sourcePluginName: "YAML Property Map & Open Schema", activeTab: "YAML Property Map" };
+      }
       if (doc.querySelector(".tpt-cc-handyman-modal")) {
-        return { sourcePluginId: "taxonomy-pdf-triage", sourcePluginName: "Handyman's Workbench", activeTab: "Handyman" };
+        return { sourcePluginId: "obsidian-command-center", sourcePluginName: "Aporia Command Center", activeTab: "Handyman" };
       }
       if (doc.querySelector(".tpt-radar-browser-modal")) {
-        return { sourcePluginId: "taxonomy-pdf-triage", sourcePluginName: "Taxonomy Triage & Command Center", activeTab: "Research Radar" };
+        return { sourcePluginId: "obsidian-research-radar", sourcePluginName: "Research Radar", activeTab: "Research Radar" };
+      }
+      if (doc.querySelector(".tzs-tpl-studio-modal")) {
+        return { sourcePluginId: "obsidian-zotero-pdf-reader", sourcePluginName: "Zotero Desk PDF Reader & Template Studio", activeTab: "Template Studio" };
       }
       if (doc.querySelector(".tzs-sync-settings-modal")) {
         return { sourcePluginId: "taxonomy-zotero-sync", sourcePluginName: "Zotero Desk", activeTab: "Sync Settings" };
       }
-      if (doc.querySelector(".tzs-tpl-studio-modal, .tzs-picker-modal-wide, .tzs-search-modal-shell")) {
+      if (doc.querySelector(".tzs-picker-modal-wide, .tzs-search-modal-shell")) {
         return { sourcePluginId: "taxonomy-zotero-sync", sourcePluginName: "Zotero Desk", activeTab: "" };
       }
       if (doc.querySelector(".cpa-branded-modal")) {
@@ -296,19 +333,51 @@ function detectFocusedSuiteSource(app, targetDoc) {
     const resolveFromLeaf = (leaf) => {
       const vt = leaf && leaf.view && typeof leaf.view.getViewType === "function" ? String(leaf.view.getViewType() || "") : "";
       if (!vt) return null;
-      if (vt === "taxonomy-research-radar") {
-        return { sourcePluginId: "taxonomy-pdf-triage", sourcePluginName: "Research Radar", activeTab: "Research Radar" };
+      if (vt === "taxonomy-research-radar" || vt === "tpt-research-radar") {
+        return { sourcePluginId: "obsidian-research-radar", sourcePluginName: "Research Radar", activeTab: "Research Radar" };
       }
-      if (vt === "taxonomy-zotero-sync-sentinel") {
-        return { sourcePluginId: "taxonomy-zotero-sync", sourcePluginName: "Library Sentinel", activeTab: "Sentinel" };
+      if (vt === "taxonomy-zotero-sync-sentinel" || vt === "taxonomy-zotero-sync-sentinel-sidebar") {
+        return { sourcePluginId: "obsidian-library-sentinel", sourcePluginName: "Library Sentinel", activeTab: "Sentinel" };
+      }
+      if (vt === "taxonomy-zotero-sync-pdf" || vt === "taxonomy-zotero-sync-pdf-annotations" || vt === "taxonomy-zotero-sync-media") {
+        return { sourcePluginId: "obsidian-zotero-pdf-reader", sourcePluginName: "Zotero Desk PDF Reader & Template Studio", activeTab: "PDF Reader" };
+      }
+      if (
+        vt === "taxonomy-synthesis-matrix" ||
+        (vt === "bases" &&
+          ((leaf.view && leaf.view.containerEl && typeof leaf.view.containerEl.querySelector === "function" && leaf.view.containerEl.querySelector(".tct-bases-matrix-root")) ||
+            (leaf.view && leaf.view.file && leaf.view.file.extension === "base")))
+      ) {
+        return { sourcePluginId: "obsidian-synthesis-matrix", sourcePluginName: "Synthesis Matrix", activeTab: "Synthesis Matrix (.base)" };
+      }
+      const activeTab = String(
+        (leaf.view && leaf.view.activeTab) ||
+          (leaf.view && leaf.view.plugin && leaf.view.plugin.settings && leaf.view.plugin.settings.activeTab) ||
+          ""
+      );
+      if (vt === "taxonomy-command-center" || vt === "tpt-command-center") {
+        if (/package|share/i.test(activeTab)) {
+          return { sourcePluginId: "obsidian-package-builder", sourcePluginName: "6-Bay Package Builder & Share Kit", activeTab: activeTab || "Package & Share" };
+        }
+        if (/chronicle/i.test(activeTab)) {
+          return { sourcePluginId: "obsidian-study-chronicle", sourcePluginName: "Study Chronicle", activeTab: activeTab || "Study Chronicle" };
+        }
+        return { sourcePluginId: "obsidian-command-center", sourcePluginName: "Aporia Command Center", activeTab };
+      }
+      if ((vt === "atelier-organon-view" || vt === "atelier-organon-workbench") && /blueprint/i.test(activeTab)) {
+        return { sourcePluginId: "obsidian-blueprint-studio", sourcePluginName: "Visual Blueprint Studio", activeTab: "Blueprints" };
+      }
+      if ((vt === "taxonomy-zotero-sync-cc" || vt === "taxonomy-zotero-sync-view") && /frontier|chaser/i.test(activeTab)) {
+        const subMode = String((leaf.view && leaf.view.frontierSubTab) || activeTab || "");
+        return {
+          sourcePluginId: "obsidian-living-frontier",
+          sourcePluginName: "Living Frontier & Citation Chaser",
+          activeTab: /chaser/i.test(subMode) ? "Citation Chaser" : "Living Frontier",
+        };
       }
       const repo = OrganonCore.resolveSuiteRepoForPlugin(vt, "obsidian");
       if (repo && Array.isArray(repo.viewTypes) && repo.viewTypes.includes(vt)) {
-        const activeTab =
-          (leaf.view && leaf.view.activeTab) ||
-          (leaf.view && leaf.view.plugin && leaf.view.plugin.settings && leaf.view.plugin.settings.activeTab) ||
-          "";
-        return { sourcePluginId: repo.id, sourcePluginName: repo.name, activeTab: String(activeTab || "") };
+        return { sourcePluginId: repo.id, sourcePluginName: repo.name, activeTab };
       }
       return null;
     };
@@ -551,11 +620,27 @@ function scrubTextWithActiveIrbShield(app, plugin, input) {
 function collectLiveSuiteSnapshot(app, plugin, opts) {
   const o = opts && typeof opts === "object" ? opts : {};
   const targetDoc = resolveTargetDocument(o);
-  const detected = detectFocusedSuiteSource(app, targetDoc);
-  const sourcePluginId = String(o.sourcePluginId || detected.sourcePluginId || "atelier-organon");
+  const detected = detectFocusedSuiteSource(app, targetDoc, o.sourceEl);
+  let sourcePluginId = String(o.sourcePluginId || detected.sourcePluginId || "atelier-organon");
+  let promotedToSubMode = false;
+  if (
+    o.sourcePluginId &&
+    detected.sourcePluginId &&
+    detected.sourcePluginId !== o.sourcePluginId &&
+    OrganonCore.resolveSuiteRepoForPlugin(detected.sourcePluginId, "obsidian").id === o.sourcePluginId
+  ) {
+    sourcePluginId = detected.sourcePluginId;
+    promotedToSubMode = true;
+  }
   const repoEntry = OrganonCore.resolveSuiteRepoForPlugin(sourcePluginId, "obsidian");
+  const pipeCoreRef = typeof AporiaPipelineGuideCore !== "undefined" ? AporiaPipelineGuideCore : null;
+  const visualEntry =
+    pipeCoreRef && Array.isArray(pipeCoreRef.SUITE_COMPONENT_VISUAL_CATALOG)
+      ? pipeCoreRef.SUITE_COMPONENT_VISUAL_CATALOG.find((c) => c && c.id === sourcePluginId)
+      : null;
   const sourcePluginName = String(
-    o.sourcePluginName ||
+    (promotedToSubMode ? detected.sourcePluginName : o.sourcePluginName) ||
+      (visualEntry && visualEntry.name) ||
       (o.sourcePluginId ? repoEntry.name : detected.sourcePluginName || repoEntry.name) ||
       "Atelier Organon"
   );
@@ -1195,6 +1280,8 @@ class OrganonSuiteDoctorModal extends Modal {
     this._closed = false;
     this.scrubInfo = collectLiveSuiteSnapshot(app, plugin, this.opts);
     this.snapshot = this.scrubInfo.snapshot;
+    this.initialDetectedId = this.snapshot.sourcePluginId;
+    this.userScopedComponent = null;
 
     const repoDef = OrganonCore.resolveSuiteRepoForPlugin(this.snapshot.sourcePluginId, "obsidian");
     const savedDraft = (plugin && plugin._doctorDraftState && typeof plugin._doctorDraftState === "object")
@@ -1202,10 +1289,10 @@ class OrganonSuiteDoctorModal extends Modal {
       : null;
     this.issueRepoId = (savedDraft && savedDraft.issueRepoId && !this.opts.sourcePluginId)
       ? savedDraft.issueRepoId
-      : repoDef.id;
+      : (this.snapshot.sourcePluginId || repoDef.id);
     this.issueTitle = (savedDraft && savedDraft.issueTitle)
       ? savedDraft.issueTitle
-      : (this.snapshot.activeIssue ? `[${repoDef.name}] ${this.snapshot.activeIssue.slice(0, 72)}` : "");
+      : (this.snapshot.activeIssue ? `[${this.snapshot.sourcePluginName || repoDef.name}] ${this.snapshot.activeIssue.slice(0, 72)}` : "");
     this.issueSummary = (savedDraft && savedDraft.issueSummary)
       ? savedDraft.issueSummary
       : (this.snapshot.activeIssue || "");
@@ -1238,7 +1325,7 @@ class OrganonSuiteDoctorModal extends Modal {
 
   clearDraftState() {
     const repoDef = OrganonCore.resolveSuiteRepoForPlugin(this.snapshot.sourcePluginId, "obsidian");
-    this.issueRepoId = repoDef.id;
+    this.issueRepoId = this.snapshot.sourcePluginId || repoDef.id;
     this.issueTitle = "";
     this.issueSummary = "";
     this.issueSteps = "";
@@ -1385,7 +1472,13 @@ class OrganonSuiteDoctorModal extends Modal {
   }
 
   refreshTelemetry() {
-    this.scrubInfo = collectLiveSuiteSnapshot(this.app, this.plugin, this.opts);
+    const nextOpts = this.userScopedComponent
+      ? Object.assign({}, this.opts, {
+          sourcePluginId: this.userScopedComponent.id,
+          sourcePluginName: this.userScopedComponent.name,
+        })
+      : this.opts;
+    this.scrubInfo = collectLiveSuiteSnapshot(this.app, this.plugin, nextOpts);
     this.snapshot = this.scrubInfo.snapshot;
   }
 
@@ -2196,11 +2289,12 @@ class OrganonSuiteDoctorModal extends Modal {
     scopeLeft.createSpan({ cls: "ao-doc-scope-lbl", text: "SCOPE:" });
     renderTargetComponentTriggerButton(scopeLeft, this.app, {
       selectedId: this.snapshot.sourcePluginId,
-      detectedId: this.opts.sourcePluginId || this.snapshot.sourcePluginId,
+      detectedId: this.initialDetectedId || this.snapshot.sourcePluginId,
       onSelect: (chosen) => {
         if (this.snapshot.sourcePluginId !== chosen.id) {
           this.snapshot.activeTab = "";
         }
+        this.userScopedComponent = { id: chosen.id, name: chosen.name };
         this.snapshot.sourcePluginId = chosen.id;
         this.snapshot.sourcePluginName = chosen.name;
         this.issueRepoId = chosen.id;
@@ -2535,7 +2629,7 @@ class OrganonSuiteDoctorModal extends Modal {
     repoField.createEl("label", { text: "Target Aporia Atelier Component" });
     renderTargetComponentTriggerButton(repoField, this.app, {
       selectedId: this.issueRepoId,
-      detectedId: this.snapshot.sourcePluginId,
+      detectedId: this.initialDetectedId || this.snapshot.sourcePluginId,
       onSelect: (chosen) => {
         this.issueRepoId = chosen.id;
         this.persistDraftState();

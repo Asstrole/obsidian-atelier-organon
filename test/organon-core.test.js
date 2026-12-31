@@ -821,3 +821,106 @@ test("Suite Doctor offline Zotero 404/500 diagnostics and Stethoscope Bento pari
   assert.ok(stripped.includes('{"localPort": 23119, "writeBridge": true}'), "Normal non-action JSON code examples must remain intact");
   assert.equal((stripped.match(/```/g) || []).length, 2, "Only the single normal code example fence pair remains");
 });
+
+test("41-entry Suite Component & Mode Catalog routes Synthesis Matrix, symmetric L0 Living Frontier, and all sub-modes cleanly without breaking 18-repo primary lookup", () => {
+  const pipeCore = require("../src/core/pipeline-guide-core.js");
+  assert.equal(pipeCore.SUITE_COMPONENT_VISUAL_CATALOG.length, 41);
+  assert.equal(pipeCore.SUITE_COMPONENT_STAGE_SECTIONS.length, 8);
+
+  const l0Cards = pipeCore.SUITE_COMPONENT_VISUAL_CATALOG.filter((c) => c.layer === "L0");
+  assert.equal(l0Cards.length, 6, "L0 stage must render a symmetric 6-card (3x2) grid");
+
+  const ids = new Set(pipeCore.SUITE_COMPONENT_VISUAL_CATALOG.map((c) => c.id));
+  assert.equal(ids.size, 41);
+  assert.equal(ids.has("context-cockpit"), false, "Out-of-suite standalone Antigravity tools must not appear in Organon");
+  for (const mustHave of [
+    "obsidian-synthesis-matrix",
+    "zotero-synthesis-matrix",
+    "obsidian-command-center",
+    "zotero-command-center",
+    "obsidian-research-radar",
+    "zotero-research-radar",
+    "obsidian-study-chronicle",
+    "zotero-study-chronicle",
+    "obsidian-package-builder",
+    "zotero-package-builder",
+    "obsidian-taxonomy-digest",
+    "zotero-taxonomy-digest",
+    "obsidian-nested-tag-tree",
+    "zotero-nested-tag-tree",
+    "obsidian-library-sentinel",
+    "obsidian-living-frontier",
+    "zotero-living-frontier",
+    "obsidian-zotero-pdf-reader",
+    "obsidian-blueprint-studio",
+    "zotero-blueprint-studio",
+    "obsidian-suite-doctor",
+    "zotero-suite-doctor",
+    "obsidian-yaml-schema",
+  ]) {
+    assert.ok(ids.has(mustHave), `Missing expected catalog mode: ${mustHave}`);
+  }
+
+  // Primary plugin repo lookup must NOT be shadowed by sub-modes sharing the same repo
+  assert.equal(pipeCore.resolveComponentVisualSpec("obsidian-taxonomy-constellation", "dark").id, "taxonomy-constellation");
+  assert.equal(pipeCore.resolveComponentVisualSpec("zotero-taxonomy-constellation", "dark").id, "zotero-taxonomy-constellation@asstrole");
+  assert.equal(pipeCore.resolveComponentVisualSpec("obsidian-synthesis-matrix", "dark").id, "obsidian-synthesis-matrix");
+  assert.equal(pipeCore.resolveComponentVisualSpec("zotero-synthesis-matrix", "light").id, "zotero-synthesis-matrix");
+
+  // All 41 entries must render valid pure-vector SVG icons in Dark and Light modes
+  for (const entry of pipeCore.SUITE_COMPONENT_VISUAL_CATALOG) {
+    const svgDark = pipeCore.renderComponentLevelIconSVG(entry.id, { theme: "dark", size: 28 });
+    const svgLight = pipeCore.renderComponentLevelIconSVG(entry.id, { theme: "light", size: 28 });
+    assert.match(svgDark, /^<svg\b[\s\S]*<\/svg>$/);
+    assert.match(svgLight, /^<svg\b[\s\S]*<\/svg>$/);
+  }
+
+  // Issue drafts for sub-modes route to parent GitHub repo, resolve parent installed version, and prefix sub-mode label
+  const obsMatrixDraft = core.buildRedactedGitHubIssueDraft({
+    issueType: "bug",
+    sourcePluginId: "obsidian-synthesis-matrix",
+    summary: "Column sort reset after tag write",
+    snapshot: {
+      platform: "obsidian",
+      hostVersion: "1.8.9",
+      osFamily: "Linux",
+      installedPlugins: [{ id: "taxonomy-constellation", name: "Taxonomy Constellation", version: "1.12.10", enabled: true }],
+    },
+  });
+  assert.equal(obsMatrixDraft.repo, "obsidian-taxonomy-constellation");
+  assert.equal(obsMatrixDraft.pluginId, "taxonomy-constellation");
+  assert.match(obsMatrixDraft.title, /\[Synthesis Matrix \(Obsidian \.base\)\]/);
+  assert.match(obsMatrixDraft.body, /Synthesis Matrix \(Obsidian \.base\) · Taxonomy Constellation \(`taxonomy-constellation`\) `v1\.12\.10`/);
+  assert.match(obsMatrixDraft.url, /^https:\/\/github\.com\/Asstrole\/obsidian-taxonomy-constellation\/issues\/new\?/);
+
+  const zotMatrixDraft = core.buildRedactedGitHubIssueDraft({
+    issueType: "feature",
+    sourcePluginId: "zotero-synthesis-matrix",
+    summary: "Export 5-lens table to CSV",
+    snapshot: {
+      platform: "zotero",
+      hostVersion: "11.0",
+      osFamily: "Linux",
+      installedPlugins: [{ id: "zotero-taxonomy-constellation@asstrole", name: "Taxonomy Constellation", version: "1.6.10", enabled: true }],
+    },
+  });
+  assert.equal(zotMatrixDraft.repo, "zotero-taxonomy-constellation");
+  assert.equal(zotMatrixDraft.pluginId, "zotero-taxonomy-constellation@asstrole");
+  assert.match(zotMatrixDraft.title, /\[Synthesis Matrix \(Zotero\)\]/);
+  assert.match(zotMatrixDraft.body, /Synthesis Matrix \(Zotero\) · Taxonomy Constellation \(Zotero\) \(`zotero-taxonomy-constellation@asstrole`\) `v1\.6\.10`/);
+
+  const obsFrontierDraft = core.buildRedactedGitHubIssueDraft({
+    issueType: "feature",
+    sourcePluginId: "obsidian-living-frontier",
+    summary: "Batch bibliography chaser import",
+    snapshot: {
+      platform: "obsidian",
+      hostVersion: "1.8.9",
+      osFamily: "Linux",
+      installedPlugins: [{ id: "taxonomy-zotero-sync", name: "Zotero Desk", version: "1.18.12", enabled: true }],
+    },
+  });
+  assert.equal(obsFrontierDraft.repo, "obsidian-taxonomy-zotero-sync");
+  assert.equal(obsFrontierDraft.pluginId, "taxonomy-zotero-sync");
+  assert.match(obsFrontierDraft.title, /\[Living Frontier & Citation Chaser \(Obsidian\)\]/);
+});

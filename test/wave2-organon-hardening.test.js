@@ -74,9 +74,11 @@ function createFakeEl(tag, opts, ownerDoc) {
       children.length = 0;
       el.textContent = "";
     },
-    createDiv: (o) => el.appendChild(createFakeEl("div", o, doc)),
-    createSpan: (o) => el.appendChild(createFakeEl("span", o, doc)),
-    createEl: (t, o) => el.appendChild(createFakeEl(t, o, doc)),
+    createDiv: (o) => el.appendChild(createFakeEl("div", o, doc || (tag === "document" ? el : null))),
+    createSpan: (o) => el.appendChild(createFakeEl("span", o, doc || (tag === "document" ? el : null))),
+    createEl: (t, o) => el.appendChild(createFakeEl(t, o, doc || (tag === "document" ? el : null))),
+    createElement: (t) => createFakeEl(t, {}, doc || (tag === "document" ? el : null)),
+    createTextNode: (txt) => ({ nodeType: 3, textContent: String(txt == null ? "" : txt) }),
     addEventListener: (ev, fn) => {
       if (!listeners.has(ev)) listeners.set(ev, []);
       listeners.get(ev).push(fn);
@@ -134,8 +136,10 @@ function loadWithObsidianStub(loaderFn, overrides) {
   class StubSetting {
     constructor(containerEl) {
       this.settingEl = containerEl.createDiv({ cls: "setting-item" });
-      this.nameEl = this.settingEl.createDiv({ cls: "setting-item-name" });
-      this.descEl = this.settingEl.createDiv({ cls: "setting-item-description" });
+      this.infoEl = this.settingEl.createDiv({ cls: "setting-item-info" });
+      this.nameEl = this.infoEl.createDiv({ cls: "setting-item-name" });
+      this.descEl = this.infoEl.createDiv({ cls: "setting-item-description" });
+      this.controlEl = this.settingEl.createDiv({ cls: "setting-item-control" });
     }
     setName(n) { this.nameEl.setText(n); return this; }
     setDesc(d) { this.descEl.setText(d); return this; }
