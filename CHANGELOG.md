@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.11] - 2027-01-01
+
+- Upgraded in-suite Suite Doctor [?] Visual Studio Guide (41-module strictly in-suite Component Picker & atomic .tmp/.bak 2-Mode Atelier Cart persistence) and updated GitHub README documentation.
+
 ## [1.0.10] - 2027-01-01
 
 - 41-module strictly in-suite L0–L5 Component Picker (symmetric L0 Living Frontier, L3 Synthesis Matrix, sub-mode GitHub issue routing to parent repos), 100% Wayland zero-<select> custom Avionics selectors, and 4-Archetype Avionics de-pilling across Blueprint Studio & F4 Suite Doctor.
