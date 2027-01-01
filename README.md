@@ -11,11 +11,11 @@
 <img src="docs/layer-badge.svg" height="26" alt="L5 · WORKBENCH">
 
 <p><strong>Layer 5 · AI Workbench &amp; Blueprint Studio Suite Plugin for Aporia Atelier</strong><br>
-<sub>Obsidian (Desktop &amp; Mobile) · <code>v1.0.11</code> · Local-First · Verbatim-Grounded · Companion: <a href="https://github.com/Asstrole/zotero-atelier-organon">Zotero 7–11 Edition</a></sub></p>
+<sub>Obsidian (Desktop &amp; Mobile) · <code>v1.0.12</code> · Local-First · Verbatim-Grounded · Companion: <a href="https://github.com/Asstrole/zotero-atelier-organon">Zotero 7–11 Edition</a></sub></p>
 
 <p><sub><a href="https://github.com/Asstrole/obsidian-taxonomy-zotero-sync">L0 · Zotero Desk</a> · <a href="https://github.com/Asstrole/zotero-library-sentinel">L0 · Sentinel</a> · <a href="https://github.com/Asstrole/obsidian-taxonomy-notetaker">L1 · Note-Taker</a> · <a href="https://github.com/Asstrole/obsidian-qualitative-studio">L1.5 · Qualitative</a> · <a href="https://github.com/Asstrole/obsidian-taxonomy-triage">L2 · Triage</a> · <a href="https://github.com/Asstrole/obsidian-taxonomy-constellation">L3 · Constellation</a> · <a href="https://github.com/Asstrole/obsidian-evidence-loom">L3.5 · Loom</a> · <a href="https://github.com/Asstrole/obsidian-citation-provenance">L4 · Provenance</a> · <strong>L5 · Organon</strong> · <a href="https://github.com/Asstrole/obsidian-vault-fleet-sync">Fleet Sync</a> · <a href="https://github.com/Asstrole/aporia-atelier-mcp">MCP</a></sub></p>
 
-<p><sub><strong>Jump to:</strong> <a href="#whats-new-in-v1011">What's New</a> · <a href="#installation--60-second-quick-start">Install</a> · <a href="#interactive-000-offline-demo-zero-api-keys-required">60s Demo &amp; Quick Start</a> · <a href="#key-capabilities">Features</a> · <a href="#security-network--privacy">Privacy &amp; Security</a> · <a href="TESTING.md">Testing &amp; Status</a> · <a href="#citing-in-academic-work-apa-7th--bibtex">Cite (APA 7)</a> · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p><sub><strong>Jump to:</strong> <a href="#whats-new-in-v1012">What's New</a> · <a href="#installation--60-second-quick-start">Install</a> · <a href="#interactive-000-offline-demo-zero-api-keys-required">60s Demo &amp; Quick Start</a> · <a href="#key-capabilities">Features</a> · <a href="#security-network--privacy">Privacy &amp; Security</a> · <a href="TESTING.md">Testing &amp; Status</a> · <a href="#citing-in-academic-work-apa-7th--bibtex">Cite (APA 7)</a> · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 </div>
 
@@ -37,6 +37,11 @@ Multi-model AI workbench, Desktop CLI agent router, **Visual Blueprint Studio (`
 ![Atelier Organon $0.00 Interactive Demo & Visual Blueprint Studio](docs/blueprint-studio-and-demo.gif)
 
 ![Atelier Organon Workbench & Blueprint Studio Pipeline](docs/organon-workbench-preview.svg)
+
+### What's New in v1.0.12
+
+- **Single-Line Royal-Violet `ATELIER ORGANON` Sidebar Accordion & Dynamic Status-Bar Clearance:** Replaced the multi-row docked sidebar header with a `28px` Royal-Violet accordion bar and added dynamic `.status-bar` bottom padding (`aa-tabs-expanded-status-pad`) so bottom composer buttons (`/` Blueprints, Model selector, `Send`) never clip behind multi-pill status bars across vaults.
+- **Unified Midnight-Blue Avionics Surfaces, Violet Left-Rail Spine & Two-Tone Blueprint Key:** Unified `.ao-cmd-bezel`, `.ao-drawer`, `.ao-messages`, `.ao-cmd-palette` (`/` Blueprints popover), and `.ao-composer` onto deep midnight-blue (`#101727 → #090e1a`) panels with a `2.5px` Royal-Violet left rail, a two-tone Violet + Blueprint-Sky-Blue `Blueprint` button icon, and a `22px` machined `🧪 Sample` key.
 
 ### What's New in v1.0.11
 
@@ -114,14 +119,14 @@ npm run build
 Machine-readable citation metadata is available in [`CITATION.cff`](CITATION.cff) (used by GitHub's *Cite this repository* sidebar), and offline test scope plus Public Beta limitations are documented in [`TESTING.md`](TESTING.md).
 
 **APA 7th Edition (§10.10 Computer Software):**
-> Aporia Atelier. (2026). *Atelier Organon for Obsidian* (Version 1.0.11) [Computer software]. https://github.com/Asstrole/obsidian-atelier-organon
+> Aporia Atelier. (2026). *Atelier Organon for Obsidian* (Version 1.0.12) [Computer software]. https://github.com/Asstrole/obsidian-atelier-organon
 
 **BibTeX:**
 ```bibtex
 @software{aporia_atelier_obsidian_atelier_organon_2026,
   author  = {{Aporia Atelier}},
   title   = {Atelier Organon for Obsidian},
-  version = {1.0.11},
+  version = {1.0.12},
   year    = {2026},
   url     = {https://github.com/Asstrole/obsidian-atelier-organon},
   license = {MIT}

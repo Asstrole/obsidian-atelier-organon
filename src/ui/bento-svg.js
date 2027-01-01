@@ -198,18 +198,20 @@ function setObsTip(el, text, pos) {
 function renderBlueprintIconSVG(theme, size) {
   const isLight = theme === "light";
   const sz = Number(size) || 14;
-  const sheet = isLight ? "#0284c7" : "#38bdf8";
-  const grid = isLight ? "#bae6fd" : "#0ea5e9";
-  const bg = isLight ? "rgba(2, 132, 199, 0.14)" : "rgba(56, 189, 248, 0.18)";
+  const frame = isLight ? "#6d28d9" : "#c084fc";
+  const blue = isLight ? "#0284c7" : "#38bdf8";
+  const grid = isLight ? "#38bdf8" : "#0ea5e9";
+  const accent = isLight ? "#7c3aed" : "#d8b4fe";
+  const bg = isLight ? "rgba(109, 40, 217, 0.08)" : "rgba(56, 189, 248, 0.14)";
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="' + sz + '" height="' + sz + '" role="img" aria-label="Blueprint">',
-    '<rect x="2" y="2.5" width="16" height="15" rx="2.5" fill="' + bg + '" stroke="' + sheet + '" stroke-width="1.45"/>',
-    '<line x1="2.8" y1="7.5" x2="17.2" y2="7.5" stroke="' + grid + '" stroke-width="0.9" opacity="0.75"/>',
-    '<line x1="7.5" y1="7.5" x2="7.5" y2="17" stroke="' + grid + '" stroke-width="0.9" opacity="0.75"/>',
-    '<rect x="9.8" y="10" width="5.2" height="2.2" rx="0.8" fill="' + sheet + '"/>',
-    '<rect x="9.8" y="13.5" width="3.6" height="1.8" rx="0.7" fill="' + grid + '"/>',
-    '<circle cx="4.9" cy="11.2" r="1.2" fill="' + sheet + '"/>',
-    '<circle cx="4.9" cy="14.6" r="1.0" fill="' + grid + '"/>',
+    '<rect x="2" y="2.5" width="16" height="15" rx="2.5" fill="' + bg + '" stroke="' + frame + '" stroke-width="1.5"/>',
+    '<line x1="2.8" y1="7.5" x2="17.2" y2="7.5" stroke="' + grid + '" stroke-width="0.95" opacity="0.88"/>',
+    '<line x1="7.5" y1="7.5" x2="7.5" y2="17" stroke="' + grid + '" stroke-width="0.95" opacity="0.88"/>',
+    '<rect x="9.6" y="9.8" width="5.4" height="2.2" rx="0.8" fill="' + blue + '"/>',
+    '<rect x="9.6" y="13.4" width="3.8" height="1.8" rx="0.7" fill="' + accent + '"/>',
+    '<circle cx="4.9" cy="11.0" r="1.2" fill="' + blue + '"/>',
+    '<circle cx="4.9" cy="14.5" r="1.05" fill="' + accent + '"/>',
     "</svg>",
   ].join("");
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.12] - 2027-01-01
+
+- **Single-Line Royal-Violet `ATELIER ORGANON` Sidebar Accordion & Dynamic Status-Bar Clearance:** Replaced the multi-row docked sidebar header with a `28px` Royal-Violet accordion bar and added dynamic `.status-bar` bottom padding (`aa-tabs-expanded-status-pad`) so bottom composer buttons (`/` Blueprints, Model selector, `Send`) never clip behind multi-pill status bars across vaults.
+- **Unified Midnight-Blue Avionics Surfaces, Violet Left-Rail Spine & Two-Tone Blueprint Key:** Unified `.ao-cmd-bezel`, `.ao-drawer`, `.ao-messages`, `.ao-cmd-palette` (`/` Blueprints popover), and `.ao-composer` onto deep midnight-blue (`#101727 → #090e1a`) panels with a `2.5px` Royal-Violet left rail, a two-tone Violet + Blueprint-Sky-Blue `Blueprint` button icon, and a `22px` machined `🧪 Sample` key.
+
 ## [1.0.11] - 2027-01-01
 
 - Upgraded in-suite Suite Doctor [?] Visual Studio Guide (41-module strictly in-suite Component Picker & atomic .tmp/.bak 2-Mode Atelier Cart persistence) and updated GitHub README documentation.
